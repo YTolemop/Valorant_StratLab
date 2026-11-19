@@ -1,0 +1,1156 @@
+[
+  {
+    "key": "Astra",
+    "name": "亞星卓",
+    "uuid": "41fb69c1-4189-7b37-f117-bcaf1e96f1bf",
+    "role": "Controller",
+    "icon": "/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf.png",
+    "portrait": "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "新星震盪",
+        "englishName": "Nova Pulse",
+        "description": "以星體型態（大絕鍵）放置星辰。\r\n\r\n按下「啟動」，可引爆星辰化作新星震盪，短暫延遲後會發動攻擊，「暈眩」範圍內所有玩家。",
+        "icon": "/abilities/41fb69c1-4189-7b37-f117-bcaf1e96f1bf-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "迷濛星雲／星解變裂",
+        "englishName": "Nebula  / Dissipate",
+        "description": "以星體型態（大絕鍵）放置星辰。 \r\n\r\n按下「啟動」可使星辰化作迷濛星雲 (煙霧)。\r\n\r\n在星辰上按下「使用」造成星解變裂來收回星辰，短暫延遲後可將該星辰放在不同位置。\r\n\r\n在收回星辰之前，星解變裂會在該位置短暫形成一個假的迷濛星雲。\r\n\r\n",
+        "icon": "/abilities/41fb69c1-4189-7b37-f117-bcaf1e96f1bf-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "引力黑洞",
+        "englishName": "Gravity Well",
+        "description": "以星體型態（大絕鍵）放置星辰。\r\n\r\n按下「啟動」，可使星辰化作引力黑洞，將範圍內的玩家拉向中心，隨後爆炸，使所有仍困在其中的玩家衰弱。",
+        "icon": "/abilities/41fb69c1-4189-7b37-f117-bcaf1e96f1bf-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "星體型態／無垠星幕",
+        "englishName": "Astral Form / Cosmic Divide",
+        "description": "按下「啟動」可進入星體型態，使用「攻擊」來放置星辰；之後可重新啟動星辰，化作新星震盪、迷濛星雲或引力黑洞。\r\n\r\n無垠星幕充能完成時，以星體型態使用「輔助攻擊」開始瞄準，接著使用「攻擊」來選擇兩個位置，並在兩點之間製造一個無限延伸的無垠星幕，可阻擋所有子彈與聲音傳遞。",
+        "icon": "/abilities/41fb69c1-4189-7b37-f117-bcaf1e96f1bf-Ultimate.png"
+      },
+      {
+        "slot": "Star",
+        "name": "星體",
+        "englishName": "Star",
+        "description": "在地圖上標記待使用的星體。",
+        "icon": "/abilities/astra-star.svg"
+      }
+    ]
+  },
+  {
+    "key": "Breach",
+    "name": "叛奇",
+    "uuid": "5f8d3a7f-467b-97f3-062c-13acf203c006",
+    "role": "Initiator",
+    "icon": "/agents/5f8d3a7f-467b-97f3-062c-13acf203c006.png",
+    "portrait": "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c006/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "致盲閃光",
+        "englishName": "Flashpoint",
+        "description": "裝備一顆「致盲彈」。點擊「攻擊」發射彈體，穿牆後在另一面快速爆炸。爆炸後將「致盲」所有未移開視線的玩家。",
+        "icon": "/abilities/5f8d3a7f-467b-97f3-062c-13acf203c006-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "震動斷層",
+        "englishName": "Fault Line",
+        "description": "裝備一道撼地雷射。長按「攻擊」可增加攻擊距離。放開「攻擊」，將引發地震，「暈眩」範圍內以及發射路徑上的所有玩家。",
+        "icon": "/abilities/5f8d3a7f-467b-97f3-062c-13acf203c006-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "餘震打擊",
+        "englishName": "Aftershock",
+        "description": "裝備一枚核融彈。點擊「攻擊」發射彈體，穿牆後在另一面緩速爆炸。在範圍內的所有人將受到重度傷害。",
+        "icon": "/abilities/5f8d3a7f-467b-97f3-062c-13acf203c006-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "撼地轟雷",
+        "englishName": "Rolling Thunder",
+        "description": "裝備一顆撼地彈。點擊「攻擊」，釋放可穿透所有地形的大範圍連鎖地震。範圍內所有人將受到暈眩且遭到擊飛。",
+        "icon": "/abilities/5f8d3a7f-467b-97f3-062c-13acf203c006-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Brimstone",
+    "name": "布史東",
+    "uuid": "9f0d8ba9-4140-b941-57d3-a7ad57c6b417",
+    "role": "Controller",
+    "icon": "/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417.png",
+    "portrait": "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "激勵信號",
+        "englishName": "Stim Beacon",
+        "description": "立刻將一個激勵信號拋到面前，觸地時會製造一個力場，賦予範圍內的玩家「激發戰意」增益與「速度加成」。",
+        "icon": "/abilities/9f0d8ba9-4140-b941-57d3-a7ad57c6b417-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "灼人燃彈",
+        "englishName": "Incendiary",
+        "description": "裝備一個燃燒榴彈發射器。點擊「攻擊」即可發射一枚燃燒彈，在地面停止滾動後爆炸，製造一個持續燃燒的區域，對其中玩家造成傷害。",
+        "icon": "/abilities/9f0d8ba9-4140-b941-57d3-a7ad57c6b417-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "垂天煙幕",
+        "englishName": "Sky Smoke",
+        "description": "裝備一個戰術地圖。點擊「攻擊」，可指定煙幕發射的地點。點擊「輔助攻擊」進行確認，在指定區域發射一大片煙幕，可阻擋視野且久不退散。",
+        "icon": "/abilities/9f0d8ba9-4140-b941-57d3-a7ad57c6b417-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "衛星空襲",
+        "englishName": "Orbital Strike",
+        "description": "裝備一個戰術地圖。點擊「攻擊」，即可向指定地點發射衛星空襲雷射，對範圍內的玩家造成重度持續傷害。",
+        "icon": "/abilities/9f0d8ba9-4140-b941-57d3-a7ad57c6b417-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Chamber",
+    "name": "錢博爾",
+    "uuid": "22697a3d-45bf-8dd7-4fec-84a9e28c69d7",
+    "role": "Sentinel",
+    "icon": "/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7.png",
+    "portrait": "https://media.valorant-api.com/agents/22697a3d-45bf-8dd7-4fec-84a9e28c69d7/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability2",
+        "name": "法式轉移",
+        "englishName": "Rendezvous",
+        "description": "裝備一個傳送錨點，點擊「攻擊」可放置在地上，錢博爾在地面上且在錨點範圍內時，「重施技能」可瞬間移動到錨點位置。可撿起錨點，然後「重新部署」。",
+        "icon": "/abilities/22697a3d-45bf-8dd7-4fec-84a9e28c69d7-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "慢行特區",
+        "englishName": "Trademark",
+        "description": "裝備一個可偵測敵人的陷阱，點擊「攻擊」可放置在地上，非隱形的敵人進入範圍時，該陷阱倒數後會使周圍空間進入不穩定的狀態，創造一個可維持一段時間的力場，「緩速」範圍內的玩家。可撿起陷阱，然後「重新部署」。",
+        "icon": "/abilities/22697a3d-45bf-8dd7-4fec-84a9e28c69d7-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "獵頭手槍",
+        "englishName": "Headhunter",
+        "description": "按下「啟動」可裝備一把重火力手槍。持槍時點擊「輔助攻擊」可開始瞄準射擊。",
+        "icon": "/abilities/22697a3d-45bf-8dd7-4fec-84a9e28c69d7-Ability1.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "浪漫狙殺",
+        "englishName": "Tour De Force",
+        "description": "按下「啟動」可取出一把強大的特製狙擊槍，直接命中上身即可擊殺敵人。點擊「輔助攻擊」即可進入開鏡瞄準模式。擊殺敵人後會創造一個可維持一段時間的力場，「緩速」範圍內的玩家。",
+        "icon": "/abilities/22697a3d-45bf-8dd7-4fec-84a9e28c69d7-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Clove",
+    "name": "珂樂芙",
+    "uuid": "1dbf2edd-4729-0984-3115-daa5eed44993",
+    "role": "Controller",
+    "icon": "/agents/1dbf2edd-4729-0984-3115-daa5eed44993.png",
+    "portrait": "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "精魂再生",
+        "englishName": "Pick-me-up",
+        "description": "按下「啟動」可吸收珂樂芙擊殺或助攻之陣亡對手的生命能量，獲得加速與暫時生命值。",
+        "icon": "/abilities/1dbf2edd-4729-0984-3115-daa5eed44993-Grenade.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "瑰詭煙雲",
+        "englishName": "Ruse",
+        "description": "裝備一個戰場的鳥瞰圖。點擊「攻擊」，可指定放置煙幕的地點。點擊「輔助攻擊」進行確認，在指定區域產生一大片煙幕，阻擋視野。珂樂芙可在陣亡後施放此技能。",
+        "icon": "/abilities/1dbf2edd-4729-0984-3115-daa5eed44993-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "續命開關",
+        "englishName": "Not Dead Yet",
+        "description": "陣亡後，按下「啟動」即可復活。復活之後，珂樂芙必須在一定時間內造成擊殺或助攻，否則便會再次陣亡。重施技能可提前取消技能效果。",
+        "icon": "/abilities/1dbf2edd-4729-0984-3115-daa5eed44993-Ultimate.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "驚奇干涉",
+        "englishName": "Meddle",
+        "description": "裝備一塊永生精粹碎片。點擊「攻擊」即可向前拋擲，碎片落地隔一小段時間後爆發，對範圍內所有目標造成暫時「侵蝕」效果。",
+        "icon": "/abilities/1dbf2edd-4729-0984-3115-daa5eed44993-Ability1.png"
+      }
+    ]
+  },
+  {
+    "key": "Cypher",
+    "name": "瑟符",
+    "uuid": "117ed9e3-49f3-6512-3ccf-0cada7e3823b",
+    "role": "Sentinel",
+    "icon": "/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b.png",
+    "portrait": "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "網戰牢籠",
+        "englishName": "Cyber Cage",
+        "description": "立刻將網戰牢籠拋到瑟符面前。按下「啟動」，可製造出一塊當敵軍通過會發出聲音提示的區域，同時能阻擋視野。",
+        "icon": "/abilities/117ed9e3-49f3-6512-3ccf-0cada7e3823b-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "監控攝影機",
+        "englishName": "Spycam",
+        "description": "裝備一個針孔攝影機。點擊「攻擊」，即可將攝影機安裝至指定地點。「重新使用」此技能，可遙控並監視攝影畫面。遙控攝影機時，點擊「攻擊」可射出記號飛鏢，被射中的玩家將被揭露行蹤。可撿起攝影機，然後「重新部署」。",
+        "icon": "/abilities/117ed9e3-49f3-6512-3ccf-0cada7e3823b-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "陷阱絆索",
+        "englishName": "Trapwire",
+        "description": "裝備一條陷阱絆索。點擊「攻擊」，在指定地點放置可破壞的隱形絆索，在該位置與對向牆壁之間拉出一條線。觸發絆索的敵軍若未及時摧毀該裝置，經過一小段時間後，將遭到「緩速、暴露行蹤」。可撿起絆索「重新部署」。",
+        "icon": "/abilities/117ed9e3-49f3-6512-3ccf-0cada7e3823b-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "神經駭客",
+        "englishName": "Neural Theft",
+        "description": "立刻對瞄準的敵軍遺體使用此技能，可下載敵隊的資訊。短暫延遲之後，所有尚存敵軍的行蹤會「暴露」兩次。",
+        "icon": "/abilities/117ed9e3-49f3-6512-3ccf-0cada7e3823b-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Deadlock",
+    "name": "蒂羅",
+    "uuid": "cc8b64c8-4b25-4ff9-6e7f-37b4da43d235",
+    "role": "Sentinel",
+    "icon": "/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235.png",
+    "portrait": "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "聲波感測器",
+        "englishName": "Sonic Sensor",
+        "description": "裝備一個聲波偵測器。點擊「攻擊」部署。感測器會偵測範圍內敵人發出的聲音，只要偵測到腳步聲、槍聲或是明顯聲響，就會暈眩範圍內的敵人。可撿起偵測器，然後「重新部署」。",
+        "icon": "/abilities/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235-Ability1.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "天羅地網",
+        "englishName": "Barrier Mesh",
+        "description": "裝備一個天羅地網圓盤。點擊「攻擊」向前投出。圓盤落地時會在原點到落點之間生成屏障，阻隔角色移動。",
+        "icon": "/abilities/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235-Grenade.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "重力網",
+        "englishName": "GravNet",
+        "description": "裝備一枚重力網手榴彈。點擊「攻擊」即可投出。點擊「輔助攻擊」可低手拋出。重力網一落地就會引爆，迫使所有被網住的角色蹲下並緩速。",
+        "icon": "/abilities/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "在繭難逃",
+        "englishName": "Annihilation",
+        "description": "裝備一個奈米線加速器。點擊「攻擊」射出大量奈米線，捕捉第一位碰到的敵人。敵人被困住後會沿著奈米線路徑被拖行，如不設法脫困就會死亡。奈米繭可被破壞。",
+        "icon": "/abilities/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Fade",
+    "name": "菲德",
+    "uuid": "dade69b4-4f5a-8528-247b-219e5a1facd6",
+    "role": "Initiator",
+    "icon": "/agents/dade69b4-4f5a-8528-247b-219e5a1facd6.png",
+    "portrait": "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "咒縛夢魘",
+        "englishName": "Seize",
+        "description": "裝備充滿純粹恐懼的球體，點擊「攻擊」即可拋出。球體會在經過一定時間後落下，「重施技能」即可使球體提早落下。球體會在接觸時破裂，束縛附近的敵人，被束縛的目標會遭到「致聾和侵蝕」。",
+        "icon": "/abilities/dade69b4-4f5a-8528-247b-219e5a1facd6-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "惡夢幽魂",
+        "englishName": "Haunt",
+        "description": "裝備一個偵察幽魂，點擊「攻擊」即可拋出。幽魂會在經過一定時間後落下，「重施技能」即可使幽魂提早落下。幽魂會在接觸時爆炸，「揭露」視野範圍內的敵人，並製造出通往目標的恐懼軌跡。敵軍可破壞此幽魂。",
+        "icon": "/abilities/dade69b4-4f5a-8528-247b-219e5a1facd6-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "潛行夢魔",
+        "englishName": "Prowler",
+        "description": "裝備一個夢魔，點擊「攻擊」，即可向前放出夢魔。長按「攻擊」能操控夢魔，依照十字準星的方向轉彎。夢魔會追蹤第一位目擊的敵人或恐懼軌跡，並在觸碰到敵方時「限制其視野」。",
+        "icon": "/abilities/dade69b4-4f5a-8528-247b-219e5a1facd6-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "夜幕降臨",
+        "englishName": "Nightfall",
+        "description": "裝備惡夢之力，點擊「攻擊」即可釋放一波勢不可擋的惡夢能量，遭到波及的敵人會被「致聾和侵蝕」，並會產生恐懼軌跡。",
+        "icon": "/abilities/dade69b4-4f5a-8528-247b-219e5a1facd6-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Gekko",
+    "name": "蓋克",
+    "uuid": "e370fa57-4757-3604-3648-499e1f642d3f",
+    "role": "Initiator",
+    "icon": "/agents/e370fa57-4757-3604-3648-499e1f642d3f.png",
+    "portrait": "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "震翼鳥人",
+        "englishName": "Wingman",
+        "description": "裝備鳥人。點擊「攻擊」即可向前放出鳥人搜敵。鳥人會炸出震波暈眩第一位看見的敵人。瞄準據點或輻能核心時點擊「輔助攻擊」，即可讓鳥人安裝或拆除輻能核心。蓋克的物品欄中必須有輻能核心才能安裝。鳥人的時間一到就會回復成休眠的球體。點擊「互動」即可回收球體，經過短暫的冷卻時間後便可獲得另一次鳥人充能。",
+        "icon": "/abilities/e370fa57-4757-3604-3648-499e1f642d3f-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "頭暈目眩",
+        "englishName": "Dizzy",
+        "description": "裝備眩眩。點擊「攻擊」即可讓眩眩向前飛。眩眩蓄力後對視野內的敵人發射電漿砲，被電漿砲擊中的敵人會遭到「致盲」。眩眩的時間一到就會回復成休眠的球體。點擊「互動」即可回收球體，經過短暫的冷卻時間後便可獲得另一次眩眩充能。",
+        "icon": "/abilities/e370fa57-4757-3604-3648-499e1f642d3f-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "爆爆領域",
+        "englishName": "Mosh Pit",
+        "description": "裝備爆爆。點按「攻擊」即可將爆爆當成手榴彈投出。點按「輔助攻擊」，則可低手拋出。爆爆落地後會在大範圍內複製增生，持續造成少量傷害，並在短暫延遲後爆炸。點按「互動」即可回收球體，經過短暫的冷卻時間後便可獲得另一次爆爆充能。",
+        "icon": "/abilities/e370fa57-4757-3604-3648-499e1f642d3f-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "鯊無赦",
+        "englishName": "Thrash",
+        "description": "裝備鯊鯊。點擊「攻擊」即可與其心智連結，操控她穿越敵軍陣地。按下「啟動」可使鯊鯊向前衝並爆炸，「拘束」小範圍內所有玩家。鯊鯊的時間一到就會回復成休眠的球體。點擊「互動」即可回收球體，經過短暫的冷卻時間後便可獲得另一次鯊鯊充能。鯊鯊只能回收一次。",
+        "icon": "/abilities/e370fa57-4757-3604-3648-499e1f642d3f-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Harbor",
+    "name": "哈泊",
+    "uuid": "95b78ed7-4637-86d9-7e41-71ba8c293152",
+    "role": "Controller",
+    "icon": "/agents/95b78ed7-4637-86d9-7e41-71ba8c293152.png",
+    "portrait": "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "上古水牆",
+        "englishName": "High Tide",
+        "description": "裝備「上古水牆」。點擊「攻擊」即可沿著地面向前送出水牆。按住「攻擊」可讓水牆朝十字準星的方向前進，沿路生成遮蔽視線的障壁。點按「輔助攻擊」可以提早停止水流。碰到「上古水牆」的玩家會遭到「緩速」。",
+        "icon": "/abilities/95b78ed7-4637-86d9-7e41-71ba8c293152-Ability1.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "驚濤湧浪",
+        "englishName": "Storm Surge",
+        "description": "裝備「驚濤湧浪」。點擊「攻擊」投出，製造一道爆炸性的漩渦，玩家置身其中一小段時間後會遭到緩速和限制視野。",
+        "icon": "/abilities/95b78ed7-4637-86d9-7e41-71ba8c293152-Grenade.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "防彈海灣",
+        "englishName": "Cove",
+        "description": "裝備「防彈海灣」。按下「啟動」在指定地點生成水霧。瞄準時按住「攻擊」，可將標記移動至遠處；按住「輔助攻擊」可將其移近。按下「填彈」切換瞄準視角。「重施技能」為水霧加上護盾，可阻擋子彈。加上護盾的水霧可被破壞。",
+        "icon": "/abilities/95b78ed7-4637-86d9-7e41-71ba8c293152-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "湧泉審判",
+        "englishName": "Reckoning",
+        "description": "裝備「湧泉審判」。點擊「攻擊」釋放古文物的全部威力，形成一道湧浪往前翻湧，命中的敵軍會遭到緩速和限制視野。",
+        "icon": "/abilities/95b78ed7-4637-86d9-7e41-71ba8c293152-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Hush",
+    "name": "靜",
+    "uuid": "ddd5a15c-4fbe-42fa-3789-11a55ca5ee04",
+    "role": "Duelist",
+    "icon": "/agents/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04.png",
+    "portrait": "https://media.valorant-api.com/agents/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "閃光彈",
+        "englishName": "Flashbulb",
+        "description": "「裝備」閃光彈。點擊「攻擊」即可拋出。點擊「輔助攻擊」準備拋出。「再次啟動」將其導向你的十字準星。接觸任何表面或經過一段時間後爆炸，對所有看著它的玩家造成致盲效果。",
+        "icon": "/abilities/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "位移",
+        "englishName": "Displacement",
+        "description": "「裝備」位移。點擊「攻擊」即可拋出。點擊「輔助攻擊」準備拋出。「再次啟動」將其導向你的十字準星。接觸任何表面或經過一段時間後爆炸，將所有玩家拉向中心，如果玩家碰到任何表面或其他玩家，會被暈眩。\r\n\r\n每擊殺兩位敵人可重置。",
+        "icon": "/abilities/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "流動",
+        "englishName": "Flow",
+        "description": "立即建立錨點。如果靜在空中，會短暫於原地飄浮。短暫延遲後，朝錨點快速移動。",
+        "icon": "/abilities/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "懸浮",
+        "englishName": "Suspension",
+        "description": "立即準備懸浮。點擊「攻擊」將其向前送出，並以準星操控方向。「再次啟動」或再次點擊「攻擊」引爆，使所有玩家飄浮。",
+        "icon": "/abilities/ddd5a15c-4fbe-42fa-3789-11a55ca5ee04-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Iso",
+    "name": "離索",
+    "uuid": "0e38b510-41a8-5780-5e8f-568b2a4f2d6c",
+    "role": "Duelist",
+    "icon": "/agents/0e38b510-41a8-5780-5e8f-568b2a4f2d6c.png",
+    "portrait": "https://media.valorant-api.com/agents/0e38b510-41a8-5780-5e8f-568b2a4f2d6c/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "削減",
+        "englishName": "Undercut",
+        "description": "點擊「裝備」裝備一枚分子螺旋彈，點擊「攻擊」即可向前拋擲，所有被觸及的玩家會暫時進入「衰弱」及「抑制」狀態。此彈體可貫穿牆壁等堅硬物體。",
+        "icon": "/abilities/0e38b510-41a8-5780-5e8f-568b2a4f2d6c-Ability1.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "決滅",
+        "englishName": "Kill Contract",
+        "description": "裝備一個次元空間，點擊「攻擊」即可擲出一道貫穿戰場的能量束，治療第一位命中的對手與自身，並拉進空間內進行生死對決。",
+        "icon": "/abilities/0e38b510-41a8-5780-5e8f-568b2a4f2d6c-Ultimate.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "雙源",
+        "englishName": "Double Tap",
+        "description": "立即開始凝神專注。專注完成後，獲得能吸收一次任何傷害的護盾，填彈速度變快，並進入殺戮心流狀態，此時對手被你擊殺、或受到你的傷害陣亡後會產生能量球。射擊此能量球即可重置殺戮心流狀態以及現有的護盾，或是產生新的護盾。",
+        "icon": "/abilities/0e38b510-41a8-5780-5e8f-568b2a4f2d6c-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "應變",
+        "englishName": "Contingency",
+        "description": "點擊「裝備」即可凝聚稜光能量，接著點擊「攻擊」即可向前送出一道無法破壞的能量牆，阻擋子彈。點擊「輔助攻擊」送出一道速度較慢的牆。",
+        "icon": "/abilities/0e38b510-41a8-5780-5e8f-568b2a4f2d6c-Grenade.png"
+      }
+    ]
+  },
+  {
+    "key": "Jett",
+    "name": "婕提",
+    "uuid": "add6443a-41bd-e414-f6ad-e58d267f4e95",
+    "role": "Duelist",
+    "icon": "/agents/add6443a-41bd-e414-f6ad-e58d267f4e95.png",
+    "portrait": "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "乘風飛躍",
+        "englishName": "Updraft",
+        "description": "立刻讓婕提朝高空中風湧躍起。",
+        "icon": "/abilities/add6443a-41bd-e414-f6ad-e58d267f4e95-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "順風式",
+        "englishName": "Tailwind",
+        "description": "按下「啟動」可暫時準備一陣強風，「重施技能」可讓婕提朝移動的方向快速衝刺，若婕提立定不動，則會向前衝刺。每擊殺兩位敵人可重置順風式充能數。",
+        "icon": "/abilities/add6443a-41bd-e414-f6ad-e58d267f4e95-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "穿雲衝刺",
+        "englishName": "Cloudburst",
+        "description": "立刻丟出一枚彈體，觸物時會擴散成一朵雲霧，可暫時阻擋視野。長按「技能」能讓雲霧轉彎，使其移動至十字準星所指的方向。",
+        "icon": "/abilities/add6443a-41bd-e414-f6ad-e58d267f4e95-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "暴風旋刃",
+        "englishName": "Blade Storm",
+        "description": "裝備一組高準度的飛刀。點擊「攻擊」即可射出一把飛刀，擊殺敵軍即可重填。點擊「輔助攻擊」，則可射出剩下的所有飛刀，但擊殺後不會重填。",
+        "icon": "/abilities/add6443a-41bd-e414-f6ad-e58d267f4e95-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "KAY/O",
+    "name": "KAY/O",
+    "uuid": "601dbbe7-43ce-be57-2a40-4abd24953621",
+    "role": "Initiator",
+    "icon": "/agents/601dbbe7-43ce-be57-2a40-4abd24953621.png",
+    "portrait": "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "碎片/絕殺",
+        "englishName": "FRAG/ment",
+        "description": "裝備一個炸彈碎片。點擊「攻擊」即可拋出，點擊「輔助攻擊」則可低手拋出。附著在地面上後會連續爆炸多次，每次都會在爆炸中心造成幾乎致命性的傷害。",
+        "icon": "/abilities/601dbbe7-43ce-be57-2a40-4abd24953621-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "閃光/驅動",
+        "englishName": "FLASH/drive",
+        "description": "裝備一個閃光彈，點擊「攻擊」即可高手拋出。點擊「輔助攻擊」則改為低手拋出，爆炸更迅速而威力較弱。引信快速燃盡後爆炸，致盲所有視野內的玩家。",
+        "icon": "/abilities/601dbbe7-43ce-be57-2a40-4abd24953621-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "歸零/零點",
+        "englishName": "ZERO/point",
+        "description": "裝備一把抑制刃。點擊「攻擊」即可拋出，附著在第一個擊中的物體表面上，進行發動，並抑制所有在爆炸範圍內的玩家。敵軍可破壞這把刀。",
+        "icon": "/abilities/601dbbe7-43ce-be57-2a40-4abd24953621-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "無效/指令",
+        "englishName": "NULL/cmd",
+        "description": "立刻運轉超載，產生大量極化輻能，並釋放大範圍能量波，被能量波擊中的敵人會暫時遭受抑制。運轉超載時，KAY/O會獲得「激發戰意」增益，停機後可重新啟動。",
+        "icon": "/abilities/601dbbe7-43ce-be57-2a40-4abd24953621-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Killjoy",
+    "name": "愷宙",
+    "uuid": "1e58de9c-4950-5125-93e9-a0aee9f98746",
+    "role": "Sentinel",
+    "icon": "/agents/1e58de9c-4950-5125-93e9-a0aee9f98746.png",
+    "portrait": "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "奈米機器蟲",
+        "englishName": "Nanoswarm",
+        "description": "裝備一枚奈米機器蟲手榴彈。點擊「攻擊」即可拋出手榴彈，奈米機器蟲會在著地之後進入隱形狀態，點擊「輔助攻擊」則可低手拋出。按下「啟動」即可部署一群會造成敵人傷害的奈米機器蟲。  ",
+        "icon": "/abilities/1e58de9c-4950-5125-93e9-a0aee9f98746-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "電偵追擊號",
+        "englishName": "ALARMBOT",
+        "description": "裝備一個隱形的警報機器人。點擊「攻擊」，即可部署一個機器人，來自動追擊進入偵測範圍內的敵人；追到目標後機器人會引爆，並對範圍內的敵人附加衰弱效果。長按「裝備」，即可召回已部署的機器人。",
+        "icon": "/abilities/1e58de9c-4950-5125-93e9-a0aee9f98746-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "重火力砲塔",
+        "englishName": "TURRET",
+        "description": "裝備一座砲塔。點擊「攻擊」，即可部署該砲塔，對100度扇形範圍內的敵人開火。瞄準時再次點擊「裝備」可調整砲塔方向，長按「輔助攻擊」即可轉動。長按「裝備」，即可召回已部署的砲塔。",
+        "icon": "/abilities/1e58de9c-4950-5125-93e9-a0aee9f98746-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "全面封鎖",
+        "englishName": "Lockdown",
+        "description": "裝備一件封鎖裝置。點擊「攻擊」即可部署該裝置，在長時間暖機之後，裝置會拘束所有半徑範圍內的敵人。敵人可以摧毀此裝置。",
+        "icon": "/abilities/1e58de9c-4950-5125-93e9-a0aee9f98746-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Miks",
+    "name": "米克什",
+    "uuid": "7c8a4701-4de6-9355-b254-e09bc2a34b72",
+    "role": "Controller",
+    "icon": "/agents/7c8a4701-4de6-9355-b254-e09bc2a34b72.png",
+    "portrait": "https://media.valorant-api.com/agents/7c8a4701-4de6-9355-b254-e09bc2a34b72/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "M脈衝",
+        "englishName": "M-pulse",
+        "description": "裝備「M脈衝」。點擊「輔助攻擊」在暈眩和治療效果間切換。點擊「攻擊」拋出裝置。落地時會釋放音波，對玩家造成暈眩或治療效果。",
+        "icon": "/abilities/7c8a4701-4de6-9355-b254-e09bc2a34b72-Grenade.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "波形屏障",
+        "englishName": "Waveform",
+        "description": "裝備地圖定位器。點擊「攻擊」選擇位置。點擊「輔助攻擊」在選定的位置製造煙幕。",
+        "icon": "/abilities/7c8a4701-4de6-9355-b254-e09bc2a34b72-Ability2.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "調和",
+        "englishName": "Harmonize",
+        "description": "裝備「調和」。瞄準一名友軍點擊「攻擊」，賦予自身和該友軍「激發戰意」增益和速度加成，效果會在每次擊殺後重置。點擊「輔助攻擊」賦予自己「激發戰意」增益和速度加成。",
+        "icon": "/abilities/7c8a4701-4de6-9355-b254-e09bc2a34b72-Ability1.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "低音震盪",
+        "englishName": "Bassquake",
+        "description": "裝備「低音震盪」。點擊「攻擊」蓄力並朝前方射出聲波光砲，對玩家造成擊退、喪失聽覺及緩速效果。",
+        "icon": "/abilities/7c8a4701-4de6-9355-b254-e09bc2a34b72-Ultimate.png"
+      },
+      {
+        "slot": "Heal",
+        "name": "M脈衝 · 治療",
+        "englishName": "M-Pulse Heal",
+        "description": "標記 M-Pulse 的治療範圍。",
+        "icon": "/abilities/7c8a4701-4de6-9355-b254-e09bc2a34b72-Grenade.png"
+      }
+    ]
+  },
+  {
+    "key": "Neon",
+    "name": "妮虹",
+    "uuid": "bb2a4828-46eb-8cd1-e765-15848195d751",
+    "role": "Duelist",
+    "icon": "/agents/bb2a4828-46eb-8cd1-e765-15848195d751.png",
+    "portrait": "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability2",
+        "name": "極速快檔",
+        "englishName": "High Gear",
+        "description": "立刻運用妮虹的能力提升速度。充能完成時，點擊「輔助攻擊」可發動帶電衝刺滑行。每擊殺兩名敵人可重置滑行充能數。",
+        "icon": "/abilities/bb2a4828-46eb-8cd1-e765-15848195d751-Ability2.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "閃電傳導",
+        "englishName": "Relay Bolt",
+        "description": "立刻射出一道可反彈一次的能量閃電。閃電觸物時會漏電至下方地面，造成震波「暈眩」敵人。",
+        "icon": "/abilities/bb2a4828-46eb-8cd1-e765-15848195d751-Ability1.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "加速電牆",
+        "englishName": "Fast Lane",
+        "description": "朝前方地面「發射」兩條能量標線，行進短距離或觸物後停止，標線會升起靜電牆，阻擋視野。",
+        "icon": "/abilities/bb2a4828-46eb-8cd1-e765-15848195d751-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "電能超載",
+        "englishName": "Overdrive",
+        "description": "短時間內解放妮虹的全力和全速，補滿燃料及回復一次滑行充能。點擊「攻擊」，即可轉化體內能量，射出移動射擊準確度高的致命電光。擊殺可重置效果持續時間。 ",
+        "icon": "/abilities/bb2a4828-46eb-8cd1-e765-15848195d751-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Omen",
+    "name": "歐門",
+    "uuid": "8e253930-4c05-31dd-1b6c-968525494517",
+    "role": "Controller",
+    "icon": "/agents/8e253930-4c05-31dd-1b6c-968525494517.png",
+    "portrait": "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "夢魘侵襲",
+        "englishName": "Paranoia",
+        "description": "裝備一個致盲彈。點擊「攻擊」，即可向前拋擲，暫時使被觸及的所有玩家「視野受限並喪失聽覺」。此彈體可貫穿牆壁。",
+        "icon": "/abilities/8e253930-4c05-31dd-1b6c-968525494517-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "黑影籠罩",
+        "englishName": "Dark Cover",
+        "description": "裝備一顆暗影球，並進入戰慄境界來指定施放地點。按下「技能」，將暗影球丟至標記地點，製造出一個暗影穹頂，可阻擋視野且久不退散。瞄準時長按「攻擊」可將標記移動至遠處；長按「輔助技能」則能將標記移動至近處。按下「填彈」可切換為一般瞄準視角。",
+        "icon": "/abilities/8e253930-4c05-31dd-1b6c-968525494517-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "瞬步鬼影",
+        "englishName": "Shrouded Step",
+        "description": "裝備一項「瞬步鬼影」技能，可預視其傳送距離。點擊「攻擊」即開始詠唱，隨後可傳送至標記地點。",
+        "icon": "/abilities/8e253930-4c05-31dd-1b6c-968525494517-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "闇夜襲擊",
+        "englishName": "From the Shadows",
+        "description": "裝備一個戰術地圖。點擊「攻擊」，即可傳送至指定地點。詠唱技能時，歐門會以「暗影型態」在指定地點浮現，附近敵軍可將其摧毀來中止傳送。再按「裝備」則可讓歐門自行取消傳送。",
+        "icon": "/abilities/8e253930-4c05-31dd-1b6c-968525494517-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Phoenix",
+    "name": "菲尼克斯",
+    "uuid": "eb93336a-449b-9c1b-0a54-a891f7921d69",
+    "role": "Duelist",
+    "icon": "/agents/eb93336a-449b-9c1b-0a54-a891f7921d69.png",
+    "portrait": "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "燃焰之牆",
+        "englishName": "Blaze",
+        "description": "裝備一堵火焰牆。點擊「攻擊」，即可召喚一排向前推進的火焰，穿過地形，形成一面阻擋視野的火牆，對逕行穿越的玩家造成傷害。火牆不會對菲尼克斯造成傷害，而是會治療他。長按「攻擊」，可讓牆體隨著畫面上十字準星的方向轉彎。",
+        "icon": "/abilities/eb93336a-449b-9c1b-0a54-a891f7921d69-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "赤手烈焰",
+        "englishName": "Hot Hands",
+        "description": "裝備一個火球。點擊「攻擊」可丟出，在觸地或者經過固定時間後，將製造出一持續燃燒的區域，對敵軍造成傷害。該區域不會對菲尼克斯造成傷害，而是會治療他。點擊「輔助攻擊」可低手拋出。",
+        "icon": "/abilities/eb93336a-449b-9c1b-0a54-a891f7921d69-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "閃光曲球",
+        "englishName": "Curveball",
+        "description": "裝備一顆可轉彎的閃光能量球，投擲出去短暫滯空後爆炸。點擊「攻擊」，可讓能量球向左轉，爆炸後產生的閃光可以「致盲」所有未移開視線的玩家。點擊「輔助攻擊」，則可讓能量球向右轉。每擊殺兩名敵人，閃光曲球即可重置1次充能。",
+        "icon": "/abilities/eb93336a-449b-9c1b-0a54-a891f7921d69-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "再來一局",
+        "englishName": "Run it Back",
+        "description": "立刻標記菲尼克斯的目前位置。此技能發動時，不論陣亡或技能倒數完畢，皆能使菲尼克斯在指定位置滿血復活，並回復施放技能時的裝甲數值。",
+        "icon": "/abilities/eb93336a-449b-9c1b-0a54-a891f7921d69-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Raze",
+    "name": "芮茲",
+    "uuid": "f94c3b30-42be-e959-889c-5aa313dba261",
+    "role": "Duelist",
+    "icon": "/agents/f94c3b30-42be-e959-889c-5aa313dba261.png",
+    "portrait": "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "爆破包",
+        "englishName": "Blast Pack",
+        "description": "立即丟出一個會黏在表面的爆破包。部署完成後「重施技能」來引爆，對擊中的東西造成位移，完全武裝則會造成傷害。",
+        "icon": "/abilities/f94c3b30-42be-e959-889c-5aa313dba261-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "漆彩榴彈",
+        "englishName": "Paint Shells",
+        "description": "裝備一枚破片手榴彈。點擊「攻擊」來丟出手榴彈造成傷害，並且射出對範圍內所有目標造成傷害的破片。點擊「輔助攻擊」則可低手拋出。每擊殺兩名敵人可重置漆彩榴彈充能數。",
+        "icon": "/abilities/f94c3b30-42be-e959-889c-5aa313dba261-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "爆破機器人",
+        "englishName": "Boom Bot",
+        "description": "裝備一個爆破機器人。點擊「攻擊」來啟動機器人，機器人會在地面沿著直線行進，撞到牆壁會反彈。爆破機器人會鎖定出現在其前方扇形區域的敵人，並朝目標直衝，若成功追上敵人則會爆炸造成大量傷害。",
+        "icon": "/abilities/f94c3b30-42be-e959-889c-5aa313dba261-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "掃興火炮",
+        "englishName": "Showstopper",
+        "description": "裝備一台火箭發射器。點擊「攻擊」發射一枚火箭炮，火箭炮會在擊中區域造成大範圍傷害。",
+        "icon": "/abilities/f94c3b30-42be-e959-889c-5aa313dba261-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Reyna",
+    "name": "蕾娜",
+    "uuid": "a3bfb853-43b2-7238-a4f1-ad90e9e46bcc",
+    "role": "Duelist",
+    "icon": "/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc.png",
+    "portrait": "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "生靈吞噬",
+        "englishName": "Devour",
+        "description": "靈魂收割：被蕾娜傷害後3秒內陣亡的敵人，會留下一個維持3秒鐘的魂體。\r\n生靈吞噬：立即消耗一個魂體，快速獲得暫時生命值。若已在女皇狀態下，將自動施放「生靈吞噬」、不消耗魂體，並治療效果改為永久。",
+        "icon": "/abilities/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "銷魂解形",
+        "englishName": "Dismiss",
+        "description": "立即消耗一個附近的魂體，並使自己短時間內進入「無形狀態」。若已在女皇狀態下，則同時變得「隱形」。",
+        "icon": "/abilities/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "邪媚凝視",
+        "englishName": "Leer",
+        "description": "裝備一個可破壞的異界之眼。「啟動」後可投擲至前方不遠處，看見此眼的敵軍視野會受到限制。",
+        "icon": "/abilities/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "無上女皇",
+        "englishName": "Empress",
+        "description": "立即進入狂暴模式，獲得激發戰意，大幅提升射擊、裝備及填彈速度，並獲得無限靈魂收割能力。",
+        "icon": "/abilities/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Sage",
+    "name": "聖祈",
+    "uuid": "569fdd95-4d10-43ab-ca70-79becc718b46",
+    "role": "Sentinel",
+    "icon": "/agents/569fdd95-4d10-43ab-ca70-79becc718b46.png",
+    "portrait": "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "緩速靈球",
+        "englishName": "Slow Orb",
+        "description": "裝備一顆緩速靈球。點擊「攻擊」，將緩速靈球往前丟，觸地時立即引爆，製造一個持續力場，減緩範圍內玩家的移動和衝刺速度。",
+        "icon": "/abilities/569fdd95-4d10-43ab-ca70-79becc718b46-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "治癒靈球",
+        "englishName": "Healing Orb",
+        "description": "裝備一顆治癒靈球。以十字準星瞄準負傷友軍，點擊「攻擊」，發射治癒靈球，就能對其產生「持續治療」效果。當聖祈負傷時，點擊「輔助攻擊」，就能對自身發動「持續治療」效果。",
+        "icon": "/abilities/569fdd95-4d10-43ab-ca70-79becc718b46-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "屏障靈球",
+        "englishName": "Barrier Orb",
+        "description": "裝備一顆屏障靈球。點擊「攻擊」可豎立一道牆壁，牆體在數秒後會加固硬化。點擊「輔助攻擊」則可旋轉牆體方向。",
+        "icon": "/abilities/569fdd95-4d10-43ab-ca70-79becc718b46-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "起死回生",
+        "englishName": "Resurrection",
+        "description": "裝備一項復活技能。以十字準星瞄準陣亡友軍，點擊「攻擊」就能使其復活。短暫詠唱後，友軍即可滿血復活。",
+        "icon": "/abilities/569fdd95-4d10-43ab-ca70-79becc718b46-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Skye",
+    "name": "絲凱",
+    "uuid": "6f2a04ca-43e0-be17-7f36-b3908627744d",
+    "role": "Initiator",
+    "icon": "/agents/6f2a04ca-43e0-be17-7f36-b3908627744d.png",
+    "portrait": "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "開路狼鋒",
+        "englishName": "Trailblazer",
+        "description": "裝備一個袋狼雕飾。點擊「攻擊」，即可放出猛獸並控制其行動。控制時，點擊「攻擊」可命令其朝前方撲擊，命中時炸出震波暈眩並傷害直接命中的敵軍。",
+        "icon": "/abilities/6f2a04ca-43e0-be17-7f36-b3908627744d-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "引導之鷹",
+        "englishName": "Guiding Light",
+        "description": "裝備一個飛鷹雕飾。點擊「攻擊」，即可向前放出飛鷹。長按「攻擊」，可讓飛鷹隨著畫面上十字準星的方向轉彎。在飛行時「重施技能」，可將飛鷹化為一道閃光致盲敵人。飛鷹飛行一小段時間後，閃光就會達到最大效果。",
+        "icon": "/abilities/6f2a04ca-43e0-be17-7f36-b3908627744d-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "萌芽重生",
+        "englishName": "Regrowth",
+        "description": "裝備一個治療雕飾。長按「攻擊」即可開始施法，「治療」範圍和視野內的友軍，在治療能量條用完前可重複施放。絲凱無法治療自己。",
+        "icon": "/abilities/6f2a04ca-43e0-be17-7f36-b3908627744d-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "追獵精靈",
+        "englishName": "Seekers",
+        "description": "裝備一款追獵精靈雕飾。點擊「攻擊」，即可放出三隻精靈，追獵三名距離最近的敵軍。精靈觸及目標時，會限制其視野並使其緩速。敵軍可破壞追獵精靈。",
+        "icon": "/abilities/6f2a04ca-43e0-be17-7f36-b3908627744d-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Sova",
+    "name": "蘇法",
+    "uuid": "320b2a48-4d9b-a075-30f1-1f93a9b638fa",
+    "role": "Initiator",
+    "icon": "/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa.png",
+    "portrait": "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "震波箭",
+        "englishName": "Shock Bolt",
+        "description": "裝備一把弓，配有震波箭。點擊「攻擊」，即可向前射出這支爆破箭，觸物後的爆炸將傷害附近玩家。長按「攻擊」可增加射程。點擊「輔助攻擊」，可使箭矢彈射最多兩次。",
+        "icon": "/abilities/320b2a48-4d9b-a075-30f1-1f93a9b638fa-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "偵察箭",
+        "englishName": "Recon Bolt",
+        "description": "裝備一把弓，配有偵察箭。點擊「攻擊」，即可向前射出偵察箭，觸物後將直接啟動，處於偵測範圍內的敵軍將被揭露行蹤，敵軍可破壞此箭。長按「攻擊」可增加射程。點擊「輔助攻擊」，可使箭矢彈射最多兩次。 ",
+        "icon": "/abilities/320b2a48-4d9b-a075-30f1-1f93a9b638fa-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "夜梟無人機",
+        "englishName": "Owl Drone",
+        "description": "裝備一台夜梟無人機。點擊「攻擊」即可讓無人機升空並開始遙控。飛行時點擊「攻擊」，可發射記號飛鏢，被射中的玩家將被揭露行蹤。敵軍可破壞夜梟無人機。",
+        "icon": "/abilities/320b2a48-4d9b-a075-30f1-1f93a9b638fa-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "獵者之怒",
+        "englishName": "Hunter's Fury",
+        "description": "裝備一把弓，配有三發可穿牆的遠距離爆擊光束。點擊「攻擊」，即可在蘇法身前發射一直線的爆擊光束，對擊中的敵軍造成傷害並「揭露」其行蹤。技能啟用期間，還能再「重新施放」最多兩次。",
+        "icon": "/abilities/320b2a48-4d9b-a075-30f1-1f93a9b638fa-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Tejo",
+    "name": "戴侯",
+    "uuid": "b444168c-4e35-8076-db47-ef9bf368f384",
+    "role": "Initiator",
+    "icon": "/agents/b444168c-4e35-8076-db47-ef9bf368f384.png",
+    "portrait": "https://media.valorant-api.com/agents/b444168c-4e35-8076-db47-ef9bf368f384/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability2",
+        "name": "導引轟炸",
+        "englishName": "Guided Salvo",
+        "description": "裝備一個AR瞄準系統。點擊「攻擊」在地圖上選擇最多兩個目標地點。點擊「輔助攻擊」發射自動導向飛彈，飛彈會射到目標地點然後多次引爆造成傷害。",
+        "icon": "/abilities/b444168c-4e35-8076-db47-ef9bf368f384-Ability2.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "限時快遞",
+        "englishName": "Special Delivery",
+        "description": "裝備一顆黏性手榴彈。點擊「攻擊」發射。手榴彈會吸附在第一個碰到的表面上並爆炸，對爆炸範圍內所有目標造成傷害及暈眩效果。點擊「輔助攻擊」則可發射能彈跳一次的手榴彈。",
+        "icon": "/abilities/b444168c-4e35-8076-db47-ef9bf368f384-Ability1.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "末日審判",
+        "englishName": "Armageddon",
+        "description": "裝備一個鎖定戰術打擊地點的地圖。點擊「攻擊」選擇攻擊的起始點。再次點擊「攻擊」設定終點並發動攻擊，沿著打擊路徑造成一波致命爆炸傷害。使用地圖鎖定地點時，點擊「輔助攻擊」取消攻擊起始點。",
+        "icon": "/abilities/b444168c-4e35-8076-db47-ef9bf368f384-Ultimate.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "匿蹤無人機",
+        "englishName": "Stealth Drone",
+        "description": "裝備一架匿蹤無人機。點擊「攻擊」向前拋出無人機，直接控制它移動。再次點擊「攻擊」觸發能量波，被擊中的敵人會遭到抑制並揭露行蹤。",
+        "icon": "/abilities/b444168c-4e35-8076-db47-ef9bf368f384-Grenade.png"
+      }
+    ]
+  },
+  {
+    "key": "Veto",
+    "name": "維托",
+    "uuid": "92eeef5d-43b5-1d4a-8d03-b3927a09034b",
+    "role": "Sentinel",
+    "icon": "/agents/92eeef5d-43b5-1d4a-8d03-b3927a09034b.png",
+    "portrait": "https://media.valorant-api.com/agents/92eeef5d-43b5-1d4a-8d03-b3927a09034b/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability2",
+        "name": "攔截器",
+        "englishName": "Interceptor",
+        "description": "裝備攔截器。點擊「攻擊」可將攔截器放置於指定地點。放置後，「重施技能」即可啟用。啟用後，它會摧毀任何會從玩家身上反彈和/或可被槍火摧毀的戰略工具。敵軍可破壞攔截器。",
+        "icon": "/abilities/92eeef5d-43b5-1d4a-8d03-b3927a09034b-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "穿越之徑",
+        "englishName": "Crosscut",
+        "description": "裝備一道漩渦，點擊「攻擊」可放置在地上，當你進入範圍並看著漩渦，「啟動」即可傳送至漩渦的位置。選購階段可以回收漩渦以重新部署。",
+        "icon": "/abilities/92eeef5d-43b5-1d4a-8d03-b3927a09034b-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "終極突變",
+        "englishName": "Evolution",
+        "description": "立即開始完全突變，獲得「激發戰意」增益、生命回復，並「免疫」所有類型的減益效果。",
+        "icon": "/abilities/92eeef5d-43b5-1d4a-8d03-b3927a09034b-Ultimate.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "鎖喉",
+        "englishName": "Chokehold",
+        "description": "裝備你突變而來的黏性碎片，點擊「攻擊」即可拋出。該碎片碰撞到地面時即刻部署，創造出能束縛敵軍的陷阱；被束縛的目標會遭到「致聾」和「侵蝕」。敵軍可在陷阱啟動前將之摧毀。",
+        "icon": "/abilities/92eeef5d-43b5-1d4a-8d03-b3927a09034b-Ability1.png"
+      }
+    ]
+  },
+  {
+    "key": "Viper",
+    "name": "薇蝮",
+    "uuid": "707eab51-4836-f488-046a-cda6bf494859",
+    "role": "Controller",
+    "icon": "/agents/707eab51-4836-f488-046a-cda6bf494859.png",
+    "portrait": "https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "腐蝕毒霧",
+        "englishName": "Poison Cloud",
+        "description": "裝備一瓶瓦斯彈罐。點擊「攻擊」即可丟出，該回合中此彈罐不會消失。點擊「輔助攻擊」，則可低手拋出。「重施技能」可以製造一團毒霧，對毒霧中的對手造成「侵蝕」效果，須消耗自身的燃料存量。回合開始前，此技能可以撿起並「重新部署」，該回合中可多次「重新施放」。\r\n",
+        "icon": "/abilities/707eab51-4836-f488-046a-cda6bf494859-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "毒雲瘴壁",
+        "englishName": "Toxic Screen",
+        "description": "裝備可穿透地形物的瓦斯彈罐發射器。點擊「攻擊」即可部署一直線的瓦斯彈罐。「重施技能」須消耗自身的燃料存量，可製造一道高聳的毒氣瘴壁，對穿越的對手造成「侵蝕」效果。此技能可多次「重新施放」。",
+        "icon": "/abilities/707eab51-4836-f488-046a-cda6bf494859-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "蛇咬毒液",
+        "englishName": "Snake Bite",
+        "description": "裝備一個化武發射器。點擊「攻擊」即可發射一個觸地後立刻碎裂的化武罐，形成一個受到化合物汙染、持續揮發毒性的區域，身處其中時會感到衰弱。",
+        "icon": "/abilities/707eab51-4836-f488-046a-cda6bf494859-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "蝮蛇領域",
+        "englishName": "Viper's Pit",
+        "description": "裝備一個化武噴霧器。點擊「攻擊」，即可在薇蝮身周噴出霧狀化武，製造一片大型毒霧雲，可「限制玩家視野」，並「毒蝕」範圍內敵人的生命值。長按「技能」可提早解除毒霧雲。",
+        "icon": "/abilities/707eab51-4836-f488-046a-cda6bf494859-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Vyse",
+    "name": "薇絲",
+    "uuid": "efba5359-4016-a1e5-7626-b1ae76895940",
+    "role": "Sentinel",
+    "icon": "/agents/efba5359-4016-a1e5-7626-b1ae76895940.png",
+    "portrait": "https://media.valorant-api.com/agents/efba5359-4016-a1e5-7626-b1ae76895940/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability1",
+        "name": "斷路鐵牆",
+        "englishName": "Shear",
+        "description": "裝備液態金屬絲線，點擊「攻擊」即可在牆面放置陷阱。敵方經過時觸發，其身後會升起一道無法破壞的金屬牆。金屬牆會在持續一段時間後消失。",
+        "icon": "/abilities/efba5359-4016-a1e5-7626-b1ae76895940-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "弧光薔薇",
+        "englishName": "Arc Rose",
+        "description": "裝備一朵弧光薔薇。瞄準一面牆，點擊「攻擊」放置一朵隱密的弧光薔薇，或是點擊「輔助攻擊」將其放置在牆面另一側。重施技能即可致盲所有看著該牆面的玩家。可撿起弧光薔薇，然後「重新部署」。",
+        "icon": "/abilities/efba5359-4016-a1e5-7626-b1ae76895940-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "荊棘鐵網",
+        "englishName": "Razorvine",
+        "description": "裝備一張液態金屬網，點擊「攻擊」發射。落地後，金屬網會隱形。啟動時會擴張成大範圍的荊棘鐵網，對穿過該區域的玩家造成緩速與傷害效果。",
+        "icon": "/abilities/efba5359-4016-a1e5-7626-b1ae76895940-Grenade.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "叢棘盛開",
+        "englishName": "Steel Garden",
+        "description": "裝備一叢液態金屬荊棘，點擊「攻擊」即可從自身位置發出一道金屬荊棘洪流，在短暫延遲後干擾敵方主要武器。",
+        "icon": "/abilities/efba5359-4016-a1e5-7626-b1ae76895940-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Waylay",
+    "name": "維蕾",
+    "uuid": "df1cb487-4902-002e-5c17-d28e83e78588",
+    "role": "Duelist",
+    "icon": "/agents/df1cb487-4902-002e-5c17-d28e83e78588.png",
+    "portrait": "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Ability2",
+        "name": "折射",
+        "englishName": "Refract",
+        "description": "立即在地面上生成一道光束。重施技能可化為光點，快速回到光束位置。移動期間會進入無敵狀態。每擊殺兩名敵人，折射即可重置1次充能。",
+        "icon": "/abilities/df1cb487-4902-002e-5c17-d28e83e78588-Ability2.png"
+      },
+      {
+        "slot": "Grenade",
+        "name": "浸染",
+        "englishName": "Saturate",
+        "description": "裝備一枚聚合光彈。點擊「攻擊」即可拋出，光彈在接觸地面後爆炸，阻礙附近的玩家，大幅減緩其移動速度與武器射速。",
+        "icon": "/abilities/df1cb487-4902-002e-5c17-d28e83e78588-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "光速",
+        "englishName": "Lightspeed",
+        "description": "裝備以準備加速。點擊「攻擊」向前衝刺兩次，點擊「輔助攻擊」衝刺一次。只有第一次衝刺時會向上躍起。",
+        "icon": "/abilities/df1cb487-4902-002e-5c17-d28e83e78588-Ability1.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "聚合之道",
+        "englishName": "Convergent Paths",
+        "description": "點擊「裝備」開始凝聚稜彩之力，點擊「攻擊」即可生成一個會發射光束的自身幻象。短暫延遲後，自身獲得強力速度加成，且光束範圍會隨之擴展，對範圍內的其他玩家造成阻礙效果。",
+        "icon": "/abilities/df1cb487-4902-002e-5c17-d28e83e78588-Ultimate.png"
+      }
+    ]
+  },
+  {
+    "key": "Yoru",
+    "name": "夜戮",
+    "uuid": "7f94d92c-4234-0a36-9646-3a87eb8b5c89",
+    "role": "Duelist",
+    "icon": "/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89.png",
+    "portrait": "https://media.valorant-api.com/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89/fullportrait.png",
+    "abilities": [
+      {
+        "slot": "Grenade",
+        "name": "聲東擊西",
+        "englishName": "FAKEOUT",
+        "description": "裝備一發分身彈，啟動時可變成夜戮的分身。點擊「攻擊」可立刻啟動並向前送出分身。點擊「輔助攻擊」可在原地放置未啟動的分身彈。按下「使用」可將未啟動的分身彈變成分身並向前送出。分身遭到敵人摧毀時會爆炸，放出「致盲」閃光。",
+        "icon": "/abilities/7f94d92c-4234-0a36-9646-3a87eb8b5c89-Grenade.png"
+      },
+      {
+        "slot": "Ability1",
+        "name": "攻其不備",
+        "englishName": "BLINDSIDE",
+        "description": "點擊「裝備」，即可從現實時空撕下不穩定的次元碎片。點擊「攻擊」丟出碎片，當其碰撞靜態物體時，會反彈並發出閃光。",
+        "icon": "/abilities/7f94d92c-4234-0a36-9646-3a87eb8b5c89-Ability1.png"
+      },
+      {
+        "slot": "Ability2",
+        "name": "不請自來",
+        "englishName": "GATECRASH",
+        "description": "裝備裂隙繫鏈。點擊「攻擊」即可射出繫鏈。點擊「輔助攻擊」即可在原地放置繫鏈。按下「啟動」即可傳送到繫鏈的位置。按下「使用」即可觸發假傳送。每擊殺兩名敵人，不請自來即可重置1次充能。",
+        "icon": "/abilities/7f94d92c-4234-0a36-9646-3a87eb8b5c89-Ability2.png"
+      },
+      {
+        "slot": "Ultimate",
+        "name": "次元飄移",
+        "englishName": "DIMENSIONAL DRIFT",
+        "description": "裝備一副可看到不同次元的面具。點擊「攻擊」即可進入夜戮的次元，不會被外面的敵人影響或看見。「重施技能」可提早離開夜戮的次元。",
+        "icon": "/abilities/7f94d92c-4234-0a36-9646-3a87eb8b5c89-Ultimate.png"
+      }
+    ]
+  }
+]

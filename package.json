@@ -1,0 +1,40 @@
+{
+  "name": "valorant-tactical-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server/index.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/index.ts --prod",
+    "test": "vitest run",
+    "test:rooms": "tsx tests/rooms.integration.ts"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "idb": "^8.0.0",
+    "konva": "^10.0.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-konva": "^19.2.0",
+    "three": "0.186.1",
+    "tsx": "^4.20.0",
+    "ws": "^8.18.0",
+    "zod": "^4.0.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.183.0",
+    "@types/ws": "^8.18.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "prettier": "^3.9.10",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.5",
+    "vitest": "^4.0.0"
+  }
+}

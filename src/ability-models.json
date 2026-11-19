@@ -1,0 +1,146 @@
+{
+  "Killjoy:Ability2": {
+    "url": "/models/abilities/killjoy-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Killjoy\\S0\\Ability_E\\1P\\Models\\AB_Killjoy_S0_E_Turret_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Killjoy:Ability1": {
+    "url": "/models/abilities/killjoy-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Killjoy\\S0\\Ability_Q\\1P\\Models\\AB_Killjoy_S0_Q_StealthDrone_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Killjoy:Grenade": {
+    "url": "/models/abilities/killjoy-grenade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Killjoy\\S0\\Ability_4\\1P\\Models\\AB_Killjoy_S0_4_Swarm_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Killjoy:Ultimate": {
+    "url": "/models/abilities/killjoy-ultimate.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Killjoy\\S0\\Ability_X\\1P\\Models\\AB_Killjoy_S0_X_Bomb_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Cypher:Ability2": {
+    "url": "/models/abilities/cypher-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Gumshoe\\S0\\Ability_Q\\1P\\Models\\AB_Gumshoe_S0_Q_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Cypher:Grenade": {
+    "url": "/models/abilities/cypher-grenade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Gumshoe\\S0\\Ability_E\\3P\\Models\\ABTP_Gumshoe_S0_E_Staticmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Sova:Grenade": {
+    "url": "/models/abilities/sova-grenade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Hunter\\S0\\Ability_E\\1P\\Models\\AB_Hunter_S0_E_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Sova:Ability2": {
+    "url": "/models/abilities/sova-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Hunter\\S0\\Ability_4\\1P\\Models\\AB_Hunter_S0_4_Arrow_Staticmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Sova:Ability1": {
+    "url": "/models/abilities/sova-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Hunter\\S0\\Ability_Q\\1P\\Models\\AB_Hunter_S0_Q_Arrow_Staticmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Raze:Grenade": {
+    "url": "/models/abilities/raze-grenade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Clay\\S0\\Ability_E\\1P\\Models\\AB_Clay_S0_E_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Raze:Ability1": {
+    "url": "/models/abilities/raze-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Clay\\S0\\Ability_Q\\1P\\Models\\AB_Clay_S0_Q_Satchel_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Chamber:Grenade": {
+    "url": "/models/abilities/chamber-grenade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Deadeye\\S0\\Ability_4\\1P\\Models\\AB_Deadeye_S0_4_Trap_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Chamber:Ability2": {
+    "url": "/models/abilities/chamber-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Deadeye\\S0\\Ability_E\\1P\\Models\\AB_Deadeye_S0_E_Teleport_Staticmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Skye:Ability1": {
+    "url": "/models/abilities/skye-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Guide\\S0\\Ability_Q\\3P\\Models\\AB_Guide_S0_Q_Wolf_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Skye:Ability2": {
+    "url": "/models/abilities/skye-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Guide\\S0\\Ability_E\\3P\\Models\\AB_Guide_S0_E_Hawk_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Skye:Ultimate": {
+    "url": "/models/abilities/skye-ultimate.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Guide\\S0\\Ability_X\\3P\\Models\\AB_Guide_S0_X_Flower_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "reconstructed"
+  },
+  "Gekko:Ability1": {
+    "url": "/models/abilities/gekko-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\AggroBot\\S0\\Ability_Q\\1P\\Models\\AB_AggroBot_S0_Q_Spikebot_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Gekko:Ability2": {
+    "url": "/models/abilities/gekko-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\AggroBot\\S0\\Ability_E\\1P\\Models\\AB_AggroBot_S0_E_Zamboni_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Gekko:Ultimate": {
+    "url": "/models/abilities/gekko-ultimate.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\AggroBot\\S0\\Ability_X\\1P\\Models\\AB_AggroBot_S0_X_Shark_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "KAY/O:Ability2": {
+    "url": "/models/abilities/kay-o-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Grenadier\\S0\\Ability_E\\1P\\Models\\AB_Grenadier_S0_E_Knife_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Deadlock:Ability1": {
+    "url": "/models/abilities/deadlock-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Cable\\S0\\Ability_Q\\1P\\Models\\AB_Cable_S0_Q_SoundSensor_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Tejo:Grenade": {
+    "url": "/models/abilities/tejo-grenade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Cashew\\S0\\Ability_4\\3P\\Models\\ABTP_Cashew_S0_4_Drone_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Tejo:Ability1": {
+    "url": "/models/abilities/tejo-ability1.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Cashew\\S0\\Ability_Q\\3P\\Models\\ABTP_Cashew_S0_Q_Semtex_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "native-textures"
+  },
+  "Fade:Ability2": {
+    "url": "/models/abilities/fade-ability2.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\BountyHunter\\S0\\Ability_E\\1P\\Models\\AB_BountyHunter_S0_E_Orb_Skelmesh.usda",
+    "state": "authored static/bind mesh; deployment animation not reconstructed",
+    "materialStatus": "reconstructed"
+  }
+}

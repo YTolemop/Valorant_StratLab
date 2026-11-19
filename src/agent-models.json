@@ -1,0 +1,212 @@
+{
+  "Gekko": {
+    "url": "/models/agents/gekko.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Aggrobot\\S0\\3P\\Models\\TP_AggroBot_S0_Skelmesh.usda",
+    "height": 2.1125702773570083,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Fade": {
+    "url": "/models/agents/fade.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\BountyHunter\\S0\\3P\\Models\\TP_BountyHunter_S0_Skelmesh.usda",
+    "height": 2.1476801401004195,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Breach": {
+    "url": "/models/agents/breach.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Breach\\S0\\3P\\Models\\TP_Breach_S0_Skelmesh.usda",
+    "height": 2.0870332170452457,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Deadlock": {
+    "url": "/models/agents/deadlock.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Cable\\S0\\3P\\Models\\TP_Cable_S0_Skelmesh.usda",
+    "height": 2.120189643756021,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Tejo": {
+    "url": "/models/agents/tejo.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Cashew\\S0\\3P\\Models\\TP_Cashew_S0_Skelmesh.usda",
+    "height": 2.131467088009231,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Raze": {
+    "url": "/models/agents/raze.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Clay\\S0\\3P\\Models\\TP_Clay_S0_Skelmesh.usda",
+    "height": 2.09155345056206,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Chamber": {
+    "url": "/models/agents/chamber.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Deadeye\\S0\\3P\\Models\\TP_Deadeye_S0_Skelmesh.usda",
+    "height": 2.0946736086625606,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "KAY/O": {
+    "url": "/models/agents/kay-o.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Grenadier\\S0\\3P\\Models\\TP_Grenadier_S0_Skelmesh.usda",
+    "height": 2.0719006729486864,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Skye": {
+    "url": "/models/agents/skye.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Guide\\S0\\3P\\Models\\TP_Guide_S0_Skelmesh.usda",
+    "height": 2.124023716431111,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Cypher": {
+    "url": "/models/agents/cypher.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Gumshoe\\S0\\3P\\Models\\TP_Gumshoe_S0_Skelmesh.usda",
+    "height": 2.0788946049287915,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Sova": {
+    "url": "/models/agents/sova.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Hunter\\S0\\3P\\Models\\TP_Hunter_New_S0_Skelmesh1.usda",
+    "height": 2.1026729200966656,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Miks": {
+    "url": "/models/agents/miks.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Iris\\S0\\3P\\Models\\TP_Iris_S0_Skelmesh.usda",
+    "height": 2.096746691968292,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Killjoy": {
+    "url": "/models/agents/killjoy.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Killjoy\\S0\\3P\\Models\\TP_Killjoy_S0_Skelmesh.usda",
+    "height": 2.133258461020887,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Harbor": {
+    "url": "/models/agents/harbor.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Mage\\S0\\3P\\Models\\TP_Mage_S0_Skelmesh.usda",
+    "height": 2.112583694164641,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Vyse": {
+    "url": "/models/agents/vyse.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Nox\\S0\\3P\\Models\\TP_Nox_S0_Skelmesh\\SkeletalMesh_0.usda",
+    "height": 2.120706446003169,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Viper": {
+    "url": "/models/agents/viper.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Pandemic\\S0\\3P\\Models\\TP_Pandemic_S0_Skelmesh.usda",
+    "height": 2.088840280692356,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Phoenix": {
+    "url": "/models/agents/phoenix.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Phoenix\\S0\\3P\\Models\\TP_Phoenix_S0_Skelmesh.usda",
+    "height": 2.1287035630084574,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Veto": {
+    "url": "/models/agents/veto.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Pine\\S0\\3P\\Models\\TP_Pine_S0_Skelmesh.usda",
+    "height": 2.0953784849552903,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Astra": {
+    "url": "/models/agents/astra.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Rift\\S0\\3P\\Models\\TP_Rift_S0_Skelmesh.usda",
+    "height": 2.150284073781222,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Brimstone": {
+    "url": "/models/agents/brimstone.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Sarge\\S0\\3P\\Models\\TP_Sarge_S0_Skelmesh.usda",
+    "height": 2.101203148253262,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Iso": {
+    "url": "/models/agents/iso.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Sequoia\\S0\\3P\\Models\\TP_Sequoia_S0_Skelmesh.usda",
+    "height": 2.092921534087509,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Clove": {
+    "url": "/models/agents/clove.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Smonk\\S0\\3P\\Models\\TP_Smonk_S0_Skelmesh.usda",
+    "height": 2.1083241045707837,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Neon": {
+    "url": "/models/agents/neon.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Sprinter\\S0\\3P\\Models\\TP_Sprinter_S0_Skelmesh.usda",
+    "height": 2.120240220305277,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Yoru": {
+    "url": "/models/agents/yoru.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Stealth\\S0\\3P\\Models\\TP_Stealth_S0_Skelmesh.usda",
+    "height": 2.139071405865252,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Waylay": {
+    "url": "/models/agents/waylay.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Terra\\S0\\3P\\Models\\TP_Terra_S0_Skelmesh.usda",
+    "height": 2.11834356241161,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Sage": {
+    "url": "/models/agents/sage.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Thorne\\S0\\3P\\Models\\TP_Thorne_S0_Skelmesh.usda",
+    "height": 2.12404212821275,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Reyna": {
+    "url": "/models/agents/reyna.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Vampire\\S0\\3P\\Models\\TP_Vampire_S0_Skelmesh.usda",
+    "height": 2.094586927909404,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Omen": {
+    "url": "/models/agents/omen.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Wraith\\S0\\3P\\Models\\TP_Wraith_S0_Skelmesh.usda",
+    "height": 2.0951483282260597,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Jett": {
+    "url": "/models/agents/jett.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Wushu\\S0\\3P\\Models\\TP_Wushu_S0_Skelmesh.usda",
+    "height": 2.1297554839402437,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  },
+  "Hush": {
+    "url": "/models/agents/hush.glb",
+    "source": "work\\map-extraction\\fmodel-current\\Output\\Exports\\ShooterGame\\Content\\Characters\\Paprika\\S0\\3P\\Models\\TP_Paprika_S0_Skelmesh\\Hush_Bindings.usda",
+    "height": 2.099156522366684,
+    "pose": "authored bind pose; no gameplay animation",
+    "materialStatus": "native-textures"
+  }
+}
