@@ -17,6 +17,7 @@ type StandingCorrection = {
   z: number;
   unsupportedCm?: number[];
   supportedCm?: number;
+  addSupportedCm?: number;
 };
 
 const corrections: Record<
@@ -29,7 +30,7 @@ export function correctPlacementGrid(mapId: string, grid: PlacementGrid) {
   if (!updates || updates.revision !== mapDefinition(mapId).revision)
     return grid;
   const cells = { ...grid.cells };
-  for (const { x, z, unsupportedCm, supportedCm } of updates.cells) {
+  for (const { x, z, unsupportedCm, supportedCm, addSupportedCm } of updates.cells) {
     const fx = (x - grid.x0) / grid.step;
     const fz = (z - grid.z0) / grid.step;
     const ix = Math.round(fx);
@@ -52,6 +53,11 @@ export function correctPlacementGrid(mapId: string, grid: PlacementGrid) {
       else delete cells[key];
     } else if (!existing && !unsupportedCm && supportedCm !== undefined) {
       cells[key] = [supportedCm];
+    }
+    if (addSupportedCm !== undefined) {
+      const heights = cells[key] ?? [];
+      if (!heights.some((height) => Math.abs(height - addSupportedCm) < 10))
+        cells[key] = [...heights, addSupportedCm].sort((a, b) => a - b);
     }
   }
   return { ...grid, cells };

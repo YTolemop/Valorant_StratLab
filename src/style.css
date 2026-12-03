@@ -1345,15 +1345,24 @@ footer b {
   border-radius: 4px;
   overflow: hidden;
   touch-action: none;
-  cursor: grab;
-}
-.pov-frame:active {
-  cursor: grabbing;
+  cursor: crosshair;
 }
 .pov-frame canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+.pov-minimap {
+  position: absolute;
+  pointer-events: none;
+  inset:
+    max(8px, calc((100cqh - 100cqw * 9 / 16) / 2 + 8px))
+    auto auto max(8px, calc((100cqw - 100cqh * 16 / 9) / 2 + 8px));
+  width: clamp(84px, 23cqh, 180px);
+  aspect-ratio: 1;
+  background: #101c2acc;
+  border: 1px solid #334655;
+  border-radius: 4px;
 }
 .pov-controls {
   display: flex;

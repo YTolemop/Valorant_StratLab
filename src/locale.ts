@@ -153,6 +153,13 @@ const english: Record<string, string> = {
   煙: "S",
   "固定 POV": "Fixed POV",
   "人物 POV": "Agent POV",
+  "WASD 移動 · Shift 慢走 · Ctrl 蹲下 · Space 跳躍 · Esc 釋放滑鼠":
+    "WASD Move · Shift Walk · Ctrl Crouch · Space Jump · Esc Release mouse",
+  "POV 即時小地圖": "Live POV minimap",
+  "釋放滑鼠": "Release mouse",
+  "進入移動模式": "Start moving",
+  "無法鎖定滑鼠，請在頁面取得焦點後重試。":
+    "Could not lock the mouse. Focus the page and try again.",
   "按住畫面拖曳環視 · 不移動位置": "Drag to look around from this position",
   站立地表: "Standing surface",
   自動偵測: "Auto-detect",

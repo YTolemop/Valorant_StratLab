@@ -7,6 +7,9 @@ export function isDecorativeSurface(name: string) {
   )
     return true;
   return (
-    /Grass/i.test(name) && !/Floor|Ground|Terrain|Dirtblend/i.test(name)
+    /Grass/i.test(name) &&
+    !/Floor|Ground|Terrain|Dirtblend|DirtGrassBlend_MI|RoughStoneTilesGrassBlend_MI|SquareTilesGrass_MI|GravelGrass_MI|GrassMossBlend_MI/i.test(
+      name,
+    )
   );
 }

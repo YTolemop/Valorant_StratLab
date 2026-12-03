@@ -48,3 +48,25 @@ it("uses grass-blended paving as ground and ignores grass cards and targeting he
   const point = toMap(0, 0);
   expect(surfacesAt(scene, point.u, point.v)).toEqual([1]);
 });
+
+it("recognizes grass-blended paving in Haven, Lotus and Fracture", () => {
+  const scene = new THREE.Group();
+  const names = [
+    "Stone_M1_RoughStoneTilesGrassBlend_MI.002",
+    "Stone_M0_DirtGrassBlend_MI_1",
+    "Stone_M1_SquareTilesGrass_MI",
+    "Blendable_M3_GravelGrass_MI.025",
+    "Concrete_M7_GrassMossBlend_MI.005",
+  ];
+  for (const [index, name] of names.entries()) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(5, 5).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ name }),
+    );
+    mesh.position.y = index + 1;
+    scene.add(mesh);
+  }
+  scene.updateMatrixWorld(true);
+  const point = toMap(0, 0);
+  expect(surfacesAt(scene, point.u, point.v)).toEqual([1, 2, 3, 4, 5]);
+});

@@ -36,7 +36,9 @@ def decorative(material):
     return bool(DECORATION.search(material) or (
         "grass" in material.lower()
         and not re.search(
-            "Floor|Ground|Terrain|Dirtblend", material, re.I
+            "Floor|Ground|Terrain|Dirtblend|DirtGrassBlend_MI|"
+            "RoughStoneTilesGrassBlend_MI|SquareTilesGrass_MI|"
+            "GravelGrass_MI|GrassMossBlend_MI", material, re.I
         )
     ))
 

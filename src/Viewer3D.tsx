@@ -26,14 +26,35 @@ import { useBoard } from "./store";
 import { HORIZONTAL_FOV } from "./board-coordinates";
 import { useLocale } from "./locale";
 import { abilityDefinition } from "./abilities";
+import { PovMinimap, type PovPose } from "./viewer/PovMinimap";
+import {
+  advancePovMotion,
+  loadPovClearance,
+  mapPovTerrain,
+  povEyeY,
+  POV_MOTION,
+  startPovMotion,
+} from "./viewer/pov-movement";
 import agents from "./agents.json";
 import {
   headingToYaw,
   yawToHeading,
+  toMap,
   toWorld,
   type Agent,
   type Board,
 } from "./domain";
+const movementKeys = new Set([
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "ShiftLeft",
+  "ShiftRight",
+  "ControlLeft",
+  "ControlRight",
+  "Space",
+]);
 let currentModel: { id: string; promise: Promise<THREE.Group> } | undefined;
 // Returning to 2D pauses rendering while retaining GPU assets for the next POV.
 let cachedRenderer: THREE.WebGLRenderer | undefined;
@@ -48,6 +69,7 @@ type ViewerEngine = {
   pitch: number;
   ready: boolean;
   benchmark: () => void;
+  capture: () => void;
   dirty: () => void;
 };
 function disposeMap(model: THREE.Group) {
@@ -174,6 +196,9 @@ export default function Viewer3D({
     [ground, setGround] = useState<number | null>(null),
     [angle, setAngle] = useState(agent.heading),
     [failed, setFailed] = useState(false),
+    [locked, setLocked] = useState(false),
+    [controlError, setControlError] = useState(false),
+    [pose, setPose] = useState<PovPose | null>(null),
     [modelVersion, setModelVersion] = useState(0),
     [assetStatus, setAssetStatus] = useState<Progress | null>(null),
     [assetErrors, setAssetErrors] = useState(false),
@@ -186,6 +211,7 @@ export default function Viewer3D({
       p95: 0,
     });
   const run = useBoard((s) => s.run);
+  const flipped = useBoard((s) => s.team === "defense");
   useEffect(() => {
     const el = host.current!;
     let alive = true;
@@ -228,6 +254,7 @@ export default function Viewer3D({
       yaw: headingToYaw(agent.heading),
       pitch: 0,
       benchmark: () => {},
+      capture: () => {},
       dirty: () => {
         dirty = true;
       },
@@ -246,55 +273,197 @@ export default function Viewer3D({
       benchmarkYaw = 0,
       benchmarkPitch = 0;
     const intervals: number[] = [];
-    let lastAngleReport = 0;
-    Object.assign(api, {
-      benchmark: () => {
-        renderer.setPixelRatio(movingRatio);
-        benchmarkStart = performance.now();
-        benchmarkYaw = api.yaw;
-        benchmarkPitch = api.pitch;
-        lastFrame = 0;
-        intervals.length = 0;
-        dirty = true;
-        setBenchmarkRunning(true);
-      },
-    });
-    let drag = false,
-      lx = 0,
-      ly = 0;
-    const down = (e: PointerEvent) => {
-      if (!api.ready) return;
-      drag = true;
-      renderer.setPixelRatio(movingRatio);
-      lx = e.clientX;
-      ly = e.clientY;
-      renderer.domElement.setPointerCapture(e.pointerId);
+    let lastPoseReport = -Infinity;
+    const canvas = renderer.domElement;
+    let terrain = mapPovTerrain(mapId);
+    const keys = new Set<string>();
+    let controlling = false;
+    let jumpQueued = false;
+    let previousTick = 0;
+    let accumulator = 0;
+    let motion: ReturnType<typeof startPovMotion> | undefined;
+    let baseline: Agent | undefined;
+    const currentAgent = () => {
+      const state = useBoard.getState();
+      if (state.board.mapId !== mapId) return;
+      const object = state.board.objects.find((object) => object.id === agent.id);
+      return object?.kind === "agent" ? object : undefined;
     };
-    const move = (e: PointerEvent) => {
-      if (!drag) return;
-      api.yaw -= (e.clientX - lx) * 0.004;
-      api.pitch = THREE.MathUtils.clamp(
-        api.pitch - (e.clientY - ly) * 0.004,
-        -1.48,
-        1.48,
-      );
-      lx = e.clientX;
-      ly = e.clientY;
-      camera.rotation.set(api.pitch, api.yaw, 0);
-      dirty = true;
+    const publishPose = (heading: number) => {
+      setAngle(heading);
+      setPose({
+        x: camera.position.x,
+        z: camera.position.z,
+        eyeY: camera.position.y,
+        heading,
+      });
     };
-    const up = () => {
-      drag = false;
+    const reportPose = (time: number) => {
+      if (time - lastPoseReport < 70) return;
+      lastPoseReport = time;
+      publishPose(yawToHeading(api.yaw));
+    };
+    const clearKeys = () => {
+      keys.clear();
+      jumpQueued = false;
+      previousTick = accumulator = 0;
+    };
+    const finishMovement = () => {
+      if (!controlling) return;
+      controlling = false;
+      clearKeys();
+      const current = currentAgent();
+      const heading = yawToHeading(api.yaw);
+      if (
+        motion && baseline && current &&
+        current.u === baseline.u && current.v === baseline.v &&
+        current.surfaceY === baseline.surfaceY && current.heading === baseline.heading
+      ) {
+        const { x, z, y } = motion.lastStanding;
+        const point = toMap(x, z, mapId);
+        if (
+          Math.abs(current.u - point.u) > 1e-7 ||
+          Math.abs(current.v - point.v) > 1e-7 ||
+          Math.abs((current.surfaceY ?? y) - y) > 0.001 ||
+          Math.abs(current.heading - heading) > 1e-4
+        ) {
+          run([
+            { type: "patch", id: agent.id, fields: { ...point, heading, surfaceY: y } },
+          ]);
+        }
+      }
+      motion = undefined;
+      baseline = undefined;
+      if (!alive) return;
+      setLocked(false);
       renderer.setPixelRatio(restingRatio);
+      const committed = currentAgent();
+      if (committed) {
+        const { x, z } = toWorld(committed.u, committed.v, mapId);
+        const y = agentGround(x, z, committed.surfaceY, null, mapId);
+        if (y !== null) camera.position.set(x, y + committed.eyeHeight, z);
+        api.yaw = headingToYaw(committed.heading);
+        camera.rotation.set(api.pitch, api.yaw, 0);
+        publishPose(committed.heading);
+      }
       dirty = true;
-      setAngle(yawToHeading(api.yaw));
     };
-    renderer.domElement.addEventListener("pointerdown", down);
-    renderer.domElement.addEventListener("pointermove", move);
-    renderer.domElement.addEventListener("pointerup", up);
-    renderer.domElement.addEventListener("pointercancel", up);
+    api.benchmark = () => {
+      if (controlling) return;
+      renderer.setPixelRatio(movingRatio);
+      benchmarkStart = performance.now();
+      benchmarkYaw = api.yaw;
+      benchmarkPitch = api.pitch;
+      lastFrame = 0;
+      intervals.length = 0;
+      dirty = true;
+      setBenchmarkRunning(true);
+    };
+    api.capture = () => {
+      if (!api.ready || benchmarkStart || document.pointerLockElement === canvas) return;
+      setControlError(false);
+      try {
+        const pending = canvas.requestPointerLock();
+        void pending?.catch(() => {
+          if (alive) setControlError(true);
+        });
+      } catch {
+        setControlError(true);
+      }
+    };
+    const lockChanged = () => {
+      if (document.pointerLockElement !== canvas) {
+        finishMovement();
+        return;
+      }
+      const current = currentAgent();
+      if (!alive || !current) {
+        document.exitPointerLock();
+        return;
+      }
+      const { x, z } = toWorld(current.u, current.v, mapId);
+      const y = agentGround(x, z, current.surfaceY, null, mapId);
+      if (y === null) {
+        document.exitPointerLock();
+        return;
+      }
+      baseline = current;
+      motion = startPovMotion({ x, y, z });
+      controlling = true;
+      clearKeys();
+      setLocked(true);
+      renderer.setPixelRatio(movingRatio);
+      dirty = true;
+    };
+    const lockFailed = () => {
+      if (alive) setControlError(true);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (!controlling) return;
+      if (event.code === "Escape") {
+        event.stopPropagation();
+        if (event.type === "keydown") document.exitPointerLock();
+        return;
+      }
+      if (!movementKeys.has(event.code) || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.type === "keyup") keys.delete(event.code);
+      else {
+        if (event.code === "Space" && !event.repeat) jumpQueued = true;
+        keys.add(event.code);
+      }
+    };
+    const move = (event: MouseEvent) => {
+      if (!controlling) return;
+      api.yaw -= event.movementX * 0.004;
+      api.pitch = THREE.MathUtils.clamp(
+        api.pitch - event.movementY * 0.004, -1.48, 1.48,
+      );
+      camera.rotation.set(api.pitch, api.yaw, 0);
+      reportPose(performance.now());
+      dirty = true;
+    };
+    const blur = () => {
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+      finishMovement();
+    };
+    const visibilityChanged = () => {
+      if (document.hidden) blur();
+    };
+    canvas.addEventListener("click", api.capture);
+    document.addEventListener("pointerlockchange", lockChanged);
+    document.addEventListener("pointerlockerror", lockFailed);
+    document.addEventListener("mousemove", move);
+    document.addEventListener("visibilitychange", visibilityChanged);
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("keyup", key, true);
+    window.addEventListener("blur", blur);
     renderer.setAnimationLoop((time: number) => {
       const benchmarking = benchmarkStart > 0;
+      if (controlling && motion && baseline) {
+        accumulator += previousTick
+          ? Math.min(0.25, (time - previousTick) / 1000)
+          : 0;
+        previousTick = time;
+        while (accumulator >= POV_MOTION.tick) {
+          advancePovMotion(motion, {
+            forward: Number(keys.has("KeyW")) - Number(keys.has("KeyS")),
+            right: Number(keys.has("KeyD")) - Number(keys.has("KeyA")),
+            walk: keys.has("ShiftLeft") || keys.has("ShiftRight"),
+            crouch: keys.has("ControlLeft") || keys.has("ControlRight"),
+            jump: jumpQueued,
+          }, api.yaw, terrain);
+          jumpQueued = false;
+          accumulator -= POV_MOTION.tick;
+        }
+        const { x, z } = motion.feet;
+        const y = povEyeY(motion, baseline.eyeHeight);
+        if (camera.position.x !== x || camera.position.y !== y || camera.position.z !== z) {
+          camera.position.set(x, y, z);
+          dirty = true;
+        }
+      }
       if (benchmarking) {
         const elapsed = time - benchmarkStart;
         api.yaw = benchmarkYaw - Math.min(1, elapsed / 4000) * Math.PI * 2;
@@ -309,17 +478,14 @@ export default function Viewer3D({
         }
       }
       if (dirty) {
-        if ((drag || benchmarking) && lastFrame && time - lastFrame < 500) {
+        if ((controlling || benchmarking) && lastFrame && time - lastFrame < 500) {
           intervals.push(time - lastFrame);
           if (intervals.length > 120) intervals.shift();
         }
         lastFrame = time;
         renderer.render(scene, camera);
         dirty = false;
-        if (drag && time - lastAngleReport > 150) {
-          lastAngleReport = time;
-          setAngle(yawToHeading(api.yaw));
-        }
+        if (controlling) reportPose(time);
         if (time - lastReport > 500 || (benchmarking && !benchmarkStart)) {
           lastReport = time;
           const sorted = [...intervals].sort((a, b) => a - b);
@@ -337,11 +503,15 @@ export default function Viewer3D({
         }
       }
     });
-    loadModel(mapId, (...message) => {
-      if (alive) setStatus(message);
-    })
-      .then(async (model) => {
+    Promise.all([
+      loadModel(mapId, (...message) => {
+        if (alive) setStatus(message);
+      }),
+      loadPovClearance(mapId),
+    ])
+      .then(async ([model, clearance]) => {
         if (!alive) return;
+        terrain = mapPovTerrain(mapId, clearance);
         api.model = model;
         scene.add(model);
         model.updateMatrixWorld(true);
@@ -380,12 +550,17 @@ export default function Viewer3D({
       });
     return () => {
       alive = false;
+      finishMovement();
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
       ro.disconnect();
       renderer.setAnimationLoop(null);
-      renderer.domElement.removeEventListener("pointerdown", down);
-      renderer.domElement.removeEventListener("pointermove", move);
-      renderer.domElement.removeEventListener("pointerup", up);
-      renderer.domElement.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("click", api.capture);
+      document.removeEventListener("pointerlockchange", lockChanged);
+      document.removeEventListener("pointerlockerror", lockFailed);
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("visibilitychange", visibilityChanged);
+      window.removeEventListener("keydown", key, true);
+      window.removeEventListener("keyup", key, true);
       renderer.renderLists.dispose();
       el.replaceChildren();
       scene.remove(api.model!);
@@ -395,7 +570,7 @@ export default function Viewer3D({
   }, []);
   useEffect(() => {
     const e = engine.current;
-    if (!e?.model) return;
+    if (!e?.model || document.pointerLockElement === e.renderer.domElement) return;
     const { x, z } = toWorld(agent.u, agent.v, mapId),
       ys = agentFloors(x, z, mapId);
     setFloors(ys);
@@ -407,6 +582,7 @@ export default function Viewer3D({
     }
     setStatus(null);
     e.camera.position.set(x, y + agent.eyeHeight, z);
+    setPose({ x, z, eyeY: y + agent.eyeHeight, heading: agent.heading });
     e.dirty();
   }, [
     agent.id,
@@ -418,10 +594,11 @@ export default function Viewer3D({
   ]);
   useEffect(() => {
     const e = engine.current;
-    if (!e) return;
+    if (!e || document.pointerLockElement === e.renderer.domElement) return;
     e.yaw = headingToYaw(agent.heading);
     e.camera.rotation.set(e.pitch, e.yaw, 0);
     setAngle(agent.heading);
+    setPose((current) => current && { ...current, heading: agent.heading });
     e.dirty();
   }, [agent.heading, agent.id]);
   useEffect(() => {
@@ -550,11 +727,14 @@ export default function Viewer3D({
     <div className="pov-shell">
       <div className="pov-bar">
         <span className="live-dot" />
-        {t("固定 POV")} <strong>{agent.label}</strong>
-        <span>{t("按住畫面拖曳環視 · 不移動位置")}</span>
+        {t("人物 POV")} <strong>{agent.label}</strong>
+        <span>{t("WASD 移動 · Shift 慢走 · Ctrl 蹲下 · Space 跳躍 · Esc 釋放滑鼠")}</span>
       </div>
       <div className="pov-viewport">
         <div className="pov-frame" ref={host} data-testid="pov-canvas" />
+        {pose && !status && (
+          <PovMinimap pose={pose} mapId={mapId} flipped={flipped} label={t("POV 即時小地圖")} />
+        )}
         {status && (
           <div className={"loading " + (failed ? "error" : "")}>
             {t(...status)}
@@ -595,23 +775,12 @@ export default function Viewer3D({
               ))}
           </select>
         </label>
-        <button
-          onClick={() =>
-            run([
-              {
-                type: "patch",
-                id: agent.id,
-                fields: {
-                  heading: yawToHeading(
-                    engine.current?.yaw ?? headingToYaw(agent.heading),
-                  ),
-                },
-              },
-            ])
-          }
-        >
-          {t("將目前朝向套用至 2D")}
+        <button disabled={!!status || benchmarkRunning} onClick={() =>
+          locked ? document.exitPointerLock() : engine.current?.capture()
+        }>
+          {locked ? t("釋放滑鼠") : t("進入移動模式")}
         </button>
+        {controlError && !locked && <span role="status">{t("無法鎖定滑鼠，請在頁面取得焦點後重試。")}</span>}
         <span>
           {t("朝向 {angle}° · 地表 {ground} m", {
             angle: Math.round(angle),
@@ -622,7 +791,7 @@ export default function Viewer3D({
       <details className="performance-details">
         <summary>{t("效能資訊")}</summary>
         <button
-          disabled={benchmarkRunning || !!status}
+          disabled={benchmarkRunning || !!status || locked}
           onClick={() => engine.current?.benchmark()}
         >
           {benchmarkRunning ? t("正在環視測試…") : t("測試 360° 環視")}

@@ -65,6 +65,45 @@ function blockersAt(
   return blockers;
 }
 
+/** Approximate wall contact for airborne movement using the map's height slices. */
+export function movementHitsWall(
+  x: number,
+  z: number,
+  feetY: number,
+  height: number,
+  mapId: string,
+) {
+  const grid = getPlacement(mapId);
+  const vision = visibilityByMap.get(mapId);
+  if (!grid || !vision) return true;
+  const fx = (x - grid.x0) / grid.step;
+  const fz = (z - grid.z0) / grid.step;
+  const ix = Math.round(fx);
+  const iz = Math.round(fz);
+  if (ix < 1 || ix >= grid.width - 1 || iz < 1 || iz >= grid.depth - 1)
+    return true;
+
+  const first = Math.max(0, Math.ceil((feetY + 0.16 - vision.y0) / vision.stepY));
+  const last = Math.min(
+    vision.slices.length - 1,
+    Math.floor((feetY + height - 0.1 - vision.y0) / vision.stepY),
+  );
+  const radius = 0.31 / grid.step;
+  for (let band = first; band <= last; band++) {
+    const blockers = blockersAt(vision.y0 + band * vision.stepY, mapId, grid)!;
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (
+          blockers[(iz + dz) * grid.width + ix + dx] &&
+          Math.hypot(ix + dx - fx, iz + dz - fz) < radius
+        )
+          return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** Eye-level visibility preview, expressed as world offsets from the agent. */
 export function visionPolygon(
   x: number,

@@ -6,6 +6,28 @@ import {
 } from "../src/placement";
 import { applyCommands, createDemo, toMap, type Agent } from "../src/domain";
 import callouts from "../src/ascent-callouts.json";
+it("restores grass-blended paving without discarding existing upper surfaces", () => {
+  for (const [mapId, x0, z0, floor] of [
+    ["haven", 16, -26.5, 300],
+    ["haven", -11.25, -47.75, 102],
+    ["haven", 2.25, -78, 100],
+    ["lotus", 62.25, 56, 300],
+    ["fracture", 104.75, -39.25, 500],
+    ["fracture", 46, -35.25, 300],
+  ] as const) {
+    const corrected = correctPlacementGrid(mapId, {
+      version: 2,
+      step: 0.25,
+      x0,
+      z0,
+      width: 2,
+      depth: 2,
+      cells: { 0: [900] },
+    });
+    expect(corrected.cells[0]).toEqual([floor, 900]);
+  }
+});
+
 it("allows actual grass-blended paving in B Main plaza and mid through the command boundary", () => {
   for (const [x, z, height] of [
     [-20, -30, 1],

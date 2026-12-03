@@ -1,5 +1,12 @@
 # 版本日誌
 
+## 2026-12-03 · POV 移動
+
+- 角色 POV 支援 WASD 移動、Shift 慢走、Ctrl 蹲下和 Space 跳躍。點擊畫面即可鎖定滑鼠環視，Esc 釋放滑鼠。
+- POV 小地圖同步位置、朝向與視野。結束操作時，主戰術板寫回最後可站立的位置與朝向。
+- 移動沿用站位與視線資料，並載入可用的低頂淨空資料。修正 Haven、Lotus、Fracture 的混草鋪面站位判定，保留有效上層地表。
+- 自動走測涵蓋 13 張地圖、300 個地名、2,408 條短距離移動路線與 2,400 條跳躍路線。Breeze 的 Mid Pillar 使用替代起點。原版逐區對照與部分動作參數仍待實測校準。
+
 ## 2026-11-26 · 13 張地圖
 
 - 地圖選單由 Ascent 擴充至 13 張。新增 Abyss、Bind、Breeze、Corrode、Fracture、Haven、Icebox、Lotus、Pearl、Split、Summit、Sunset。

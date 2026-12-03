@@ -16,6 +16,7 @@ if (productionOrigin && !/^http:\/\/127\.0\.0\.1:\d+$/.test(productionOrigin)) {
 }
 const maps = JSON.parse(await readFile(resolve(currentBuild ? root : qa, "src/released-maps.json")));
 const requested = process.argv.slice(2);
+const movementAudit = process.env.STRATLAB_MOVEMENT_AUDIT === "1";
 const appearanceAudit = process.env.STRATLAB_APPEARANCE_AUDIT === "1";
 const localizationAudit = process.env.STRATLAB_LOCALIZATION_AUDIT === "1";
 const meshAudit = process.env.STRATLAB_MESH_AUDIT === "1";
@@ -181,6 +182,94 @@ async function drag(from, to) {
     );
   }
   await mouse("mouseReleased", to, { button: "left", clickCount: 1 });
+}
+async function turnInPov(viewport) {
+  const { x, y, width, height } = viewport;
+  const center = { x: x + width * 0.52, y: y + height * 0.5 };
+  const marker = () => evaluate(
+    "document.querySelector('.pov-minimap path')?.getAttribute('transform')",
+  );
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+  await send("Page.bringToFront");
+  await evaluate(`(() => {
+    window.movementProbeKeys = [];
+    window.addEventListener('keydown', (event) =>
+      window.movementProbeKeys.push([event.code, event.ctrlKey, event.altKey, event.metaKey]),
+      {capture:true, once:true});
+  })()`);
+  await click(center);
+  await until(async () => {
+    if (await evaluate("!!document.querySelector('.pov-controls [role=status]')"))
+      throw Error(await evaluate("document.querySelector('.pov-controls [role=status]').textContent"));
+    return evaluate("document.pointerLockElement?.tagName === 'CANVAS' && /釋放滑鼠|Release mouse/.test(document.querySelector('.pov-controls button').textContent)");
+  }, "POV pointer lock", 5000);
+  const before = await marker();
+  const turned = await until(async () => {
+    // CDP absolute mouse coordinates do not produce relative deltas while locked.
+    await evaluate("document.dispatchEvent(new MouseEvent('mousemove', {movementX:72, movementY:22, buttons:0}))");
+    const current = await marker();
+    return current && current !== before && current;
+  }, "free mouse look without holding a button", 5000);
+  return { marker, turned };
+}
+async function moveInPov(viewport, agent) {
+  const { marker, turned } = await turnInPov(viewport);
+  const eyeY = () => evaluate("Number(document.querySelector('.pov-minimap')?.dataset.eyeY)");
+  const press = (type, key, code, windowsVirtualKeyCode) =>
+    send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode });
+  const standing = await eyeY();
+  await press("keyDown", "Control", "ControlLeft", 17);
+  try {
+    await until(async () => await eyeY() < standing - 0.45, "crouch lowers the eye", 8000);
+  } catch (error) {
+    const observed = await evaluate(`({
+      keys: window.movementProbeKeys,
+      locked: !!document.pointerLockElement,
+      focus: document.hasFocus(),
+      eyeY: document.querySelector('.pov-minimap')?.dataset.eyeY,
+    })`);
+    throw new Error(`${error.message}: ${JSON.stringify({standing, ...observed})}`);
+  }
+  await press("keyUp", "Control", "ControlLeft", 17);
+  await until(async () => Math.abs(await eyeY() - standing) < 0.03, "standing restores eye height");
+  await evaluate(`(() => {
+    const hud = document.querySelector('.pov-minimap');
+    window.probeJumpPeak = Number(hud.dataset.eyeY);
+    const observer = new MutationObserver(() => {
+      window.probeJumpPeak = Math.max(window.probeJumpPeak, Number(hud.dataset.eyeY));
+    });
+    observer.observe(hud, { attributeFilter: ['data-eye-y'] });
+  })()`);
+  await press("keyDown", " ", "Space", 32);
+  await press("keyUp", " ", "Space", 32);
+  await until(async () => (await evaluate("window.probeJumpPeak")) > standing + 0.18, "Space raises the eye");
+  await until(async () => Math.abs(await eyeY() - standing) < 0.04, "jump lands on the starting floor");
+  await press("keyDown", "w", "KeyW", 87);
+  const walked = await until(async () => {
+    const current = await marker();
+    return current?.split(" rotate")[0] !== turned.split(" rotate")[0] && current;
+  }, "WASD moves the live 2D marker", 5000);
+  await press("keyUp", "w", "KeyW", 87);
+  await press("keyDown", "Escape", "Escape", 27);
+  await press("keyUp", "Escape", "Escape", 27);
+  await until(() => evaluate("!document.pointerLockElement"), "Escape releases pointer lock", 5000);
+  const committed = await until(async () => {
+    const updated = (await draft())?.objects.find(({ id }) => id === agent.id);
+    return updated && Math.hypot(updated.u - agent.u, updated.v - agent.v) > 0.00001 && updated;
+  }, "POV position committed to the 2D board");
+  assert.notEqual(committed.heading, agent.heading);
+  assert(walked);
+  await leavePov();
+  const sightMatches = await until(() => evaluate(`(() => {
+    const board = window.Konva.stages.find(stage => stage.content.closest('.board-canvas'));
+    const map = board.findOne('.map');
+    const sight = board.findOne('.agent-vision');
+    if (!map || !sight) return false;
+    const expected = map.getAbsoluteTransform().point({x:${committed.u * 1000},y:${committed.v * 1000}});
+    const actual = sight.getAbsolutePosition();
+    return Math.hypot(expected.x - actual.x, expected.y - actual.y) < 0.1 && sight.points().length > 4;
+  })()`), "saved position and eye-level sight cone rendered in the 2D board");
+  assert(sightMatches);
 }
 function plane(grid, map, key) {
   const x = grid.x0 + (key % grid.width) * grid.step,
@@ -570,13 +659,16 @@ try {
       assert(Math.abs(horizontalFov - 103) < .01, cameraProof);
     }
     const shot = () => capturePov(viewport);
-    const beforeTurn = await shot();
-    await drag(
+    const beforeTurn = movementAudit ? undefined : await shot();
+    if (movementAudit) await moveInPov(viewport, moved);
+    else if (currentBuild) await turnInPov(viewport);
+    else await drag(
         { x: x + width * 0.48, y: y + height * 0.5 },
         { x: x + width * 0.73, y: y + height * 0.74 },
       );
     await delay(700);
-    const afterTurn = await shot();
+    const afterTurn = movementAudit ? undefined : await shot();
+    if (currentBuild && !movementAudit) await evaluate("document.exitPointerLock()");
     let verifiedFloor;
     if (process.env.STRATLAB_MATERIAL_PROBE === "1") {
       const probe = await evaluate("window.__stratlabSurfaceProbe()");
@@ -733,6 +825,7 @@ try {
       revision: map.revision,
       rejectedVoidDrag: true,
       povTurned: true,
+      ...(movementAudit ? { pointerLockMovementAndBoardSync: true } : {}),
       placedSurface: inserted.surfaceY,
       draggedSurface: moved.surfaceY,
       draggedPosition: { x: second.x, z: second.z },
