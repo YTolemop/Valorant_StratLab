@@ -1,0 +1,183 @@
+{
+  "M_Canyon_Vent": {
+    "mask": "Noise_01_TEX.png",
+    "color": null,
+    "additive": false
+  },
+  "M_Infinity_Vent_Directional": {
+    "mask": "Noise_01_TEX.png",
+    "color": [
+      0.8,
+      1.0,
+      1.0
+    ],
+    "additive": false
+  },
+  "M_Infinity_Water_AttackPathB_Waterfall_Mist_Overlay": {
+    "mask": "Noise_01_TEX.png",
+    "color": [
+      0.24583335,
+      0.5090227,
+      0.8
+    ],
+    "additive": false
+  },
+  "M_Jam_Water_Mist_Overlay_Flat": {
+    "mask": "Noise_01_TEX.png",
+    "color": [
+      0.35,
+      0.5,
+      0.41
+    ],
+    "additive": false
+  },
+  "M_Port_ArmorPodDark_DryIce": {
+    "mask": "Noise_01_TEX.png",
+    "color": [
+      1.0,
+      0.8032383,
+      0.734375
+    ],
+    "additive": false
+  },
+  "M_Port_Aurora": {
+    "mask": "T_Port_Aurora_Mask.png",
+    "color": null,
+    "additive": true
+  },
+  "M_Port_Clouds": {
+    "mask": "Noise_01_TEX.png",
+    "color": [
+      5.0,
+      2.933333,
+      1.0
+    ],
+    "additive": false
+  },
+  "M_Port_FrostyGlass_Updated": {
+    "mask": "T_Noise_Cloudy_PuffClumps_Grayscale.png",
+    "color": [
+      0.578125,
+      0.7820306,
+      1.0
+    ],
+    "additive": false
+  },
+  "M_Port_Radianite_Smoke": {
+    "mask": "CloudSharp_TEX_HR.png",
+    "color": [
+      0.121569,
+      0.113725,
+      0.098039
+    ],
+    "additive": false
+  },
+  "M_Rook_Steam": {
+    "mask": "Noise_01_TEX.png",
+    "color": [
+      0.07163563,
+      0.03574069,
+      0.27604166
+    ],
+    "additive": false
+  },
+  "M_Rook_SupercellCloudsTop_Static": {
+    "mask": "T_Mask_Cloudy_Medium_Detail_Contrast_Low_Grayscale.png",
+    "color": [
+      0.276545,
+      0.287331,
+      0.3125
+    ],
+    "additive": false
+  },
+  "M_Rook_SupercellCloudsTop_Static_DepthFade": {
+    "mask": "T_Mask_Cloudy_Medium_Detail_Contrast_Low_Grayscale.png",
+    "color": [
+      0.278125,
+      0.287292,
+      0.3125
+    ],
+    "additive": false
+  },
+  "M_Rook_SupercellSmoke_08_DetailsBottom": {
+    "mask": "T_Mask_Cloudy_Medium_Detail_Contrast_Low_Grayscale.png",
+    "color": [
+      0.625,
+      0.625,
+      0.625
+    ],
+    "additive": false
+  },
+  "M_Rook_Supercell_SaucerRim": {
+    "mask": "wraith_dissolve_good90_blur_Grayscale.png",
+    "color": [
+      0.119439,
+      0.077282,
+      0.328125
+    ],
+    "additive": false
+  },
+  "M_Rook_Supercell_Wisps": {
+    "mask": "Wraith_Scroll2_Grayscale.png",
+    "color": [
+      0.115302,
+      0.096796,
+      0.286458
+    ],
+    "additive": false
+  },
+  "M_Rook_Supercell_Wisps_Dark": {
+    "mask": "T_Noise_WaterFoam_Grayscale.png",
+    "color": [
+      0.204896,
+      0.155397,
+      0.364583
+    ],
+    "additive": false
+  },
+  "M_SaltStreaksGround_Inst": {
+    "mask": "Wraith_4Xtile90_blur_Grayscale.png",
+    "color": [
+      0.636037,
+      0.53125,
+      1.0
+    ],
+    "additive": false
+  },
+  "M_SaltStreaksGround_Intense_Inst": {
+    "mask": "Wraith_4Xtile90_blur_Grayscale.png",
+    "color": [
+      1.032914,
+      0.898438,
+      1.5
+    ],
+    "additive": false
+  },
+  "ReactorSteam_M": {
+    "mask": "T_Foxtrot_CaveWater.png",
+    "color": [
+      0.65,
+      2.0,
+      5.0
+    ],
+    "additive": true
+  },
+  "TerrariumMister_M": {
+    "mask": "T_Foxtrot_CaveWater.png",
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "additive": true
+  },
+  "_0_SmokeRoof": {
+    "mask": "CloudSharp_TEX_HR.png",
+    "color": [
+      0.121569,
+      0.113725,
+      0.098039
+    ],
+    "additive": false
+  }
+}

@@ -8,10 +8,14 @@ export type BatchStats = {
 };
 /** Batch same-material static objects without baking positions. This preserves the
  * original sub-millimeter layer offsets; mirrored meshes keep independent winding. */
-export function batchStaticMap(source: THREE.Group, tileSize = 16) {
+export function batchStaticMap(
+  source: THREE.Group,
+  tileSize = 16,
+  mergeNamedMaterials = true,
+) {
   source.updateMatrixWorld(true);
   const result = new THREE.Group();
-  result.name = "Ascent batched";
+  result.name = "Batched map";
   const buckets = new Map<
     string,
     { material: THREE.Material; meshes: THREE.Mesh[] }
@@ -59,7 +63,7 @@ export function batchStaticMap(source: THREE.Group, tileSize = 16) {
     }
     const m = mesh.material,
       key =
-        m.name.replace(/\.\d+$/, "") +
+        (mergeNamedMaterials ? m.name.replace(/\.\d+$/, "") : m.uuid) +
         "|" +
         m.customProgramCacheKey() +
         "|" +

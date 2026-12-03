@@ -4,6 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { batchStaticMap } from "./viewer/batch-map";
 import { installSourceMaterials } from "./viewer/source-materials.js";
+import { applyMapMaterials } from "./viewer/map-materials";
+import { installMapLighting } from "./viewer/map-lighting";
 import {
   useOptimizedMapTextures,
   type TextureDelivery,
@@ -18,8 +20,11 @@ import {
   abilityVisual,
   smokeVolume,
 } from "./viewer/tactical-assets";
+import { ASCENT, mapDefinition } from "./maps";
 import { agentGround, agentFloors } from "./placement";
 import { useBoard } from "./store";
+import { HORIZONTAL_FOV } from "./board-coordinates";
+import { useLocale } from "./locale";
 import { abilityDefinition } from "./abilities";
 import agents from "./agents.json";
 import {
@@ -29,16 +34,66 @@ import {
   type Agent,
   type Board,
 } from "./domain";
-let modelPromise: Promise<THREE.Group>;
+let currentModel: { id: string; promise: Promise<THREE.Group> } | undefined;
 // Returning to 2D pauses rendering while retaining GPU assets for the next POV.
 let cachedRenderer: THREE.WebGLRenderer | undefined;
 let warmedMap: THREE.Group | undefined;
-function loadModel(progress: (s: string) => void) {
-  if (!modelPromise)
-    modelPromise = (async () => {
-      const loader = new GLTFLoader();
-      const draco = new DRACOLoader().setDecoderPath("/maps/ascent/draco/");
-      loader.setDRACOLoader(draco);
+type Progress = [message: string, values?: Record<string, string | number>];
+type ViewerEngine = {
+  camera: THREE.PerspectiveCamera;
+  renderer: THREE.WebGLRenderer;
+  overlays: THREE.Group;
+  model: THREE.Group | null;
+  yaw: number;
+  pitch: number;
+  ready: boolean;
+  benchmark: () => void;
+  dirty: () => void;
+};
+function disposeMap(model: THREE.Group) {
+  const resources = new Set<{ dispose(): void }>();
+  model.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    resources.add(mesh.geometry);
+    for (const material of Array.isArray(mesh.material)
+      ? mesh.material
+      : [mesh.material]) {
+      resources.add(material);
+      for (const value of Object.values(material))
+        if (value instanceof THREE.Texture) resources.add(value);
+    }
+    if ((mesh as THREE.BatchedMesh).isBatchedMesh)
+      resources.add(mesh as THREE.BatchedMesh);
+    if ((mesh as THREE.InstancedMesh).isInstancedMesh)
+      resources.add(mesh as THREE.InstancedMesh);
+  });
+  for (const resource of resources) resource.dispose();
+}
+
+function loadModel(mapId: string, progress: (...message: Progress) => void) {
+  if (currentModel?.id === mapId) return currentModel.promise;
+  if (currentModel) {
+    void currentModel.promise.then(disposeMap, () => {});
+    warmedMap = undefined;
+  }
+  const map = mapDefinition(mapId);
+  const promise = (async () => {
+    const loader = new GLTFLoader();
+    const draco = new DRACOLoader().setDecoderPath("/maps/ascent/draco/");
+    loader.setDRACOLoader(draco);
+    try {
+      if (mapId !== ASCENT.id) {
+        const gltf = await loader.loadAsync(
+          `/maps/${mapId}/scene.glb?v=${map.revision}`,
+          (event) =>
+            progress("下載地圖 {size} MB", {
+              size: Math.round(event.loaded / 1048576),
+            }),
+        );
+        await applyMapMaterials(gltf.scene, mapId);
+        return batchStaticMap(gltf.scene, 16, false);
+      }
       progress("讀取地圖材質目錄…");
       const response = await fetch("/maps/ascent/gltf-texture-delivery.json");
       if (!response.ok && response.status !== 404)
@@ -55,7 +110,9 @@ function loadModel(progress: (s: string) => void) {
         throw new Error("Texture delivery manifest is invalid.");
       useOptimizedMapTextures(loader, delivery);
       const g = await loader.loadAsync("/maps/ascent/ascent-source.gltf", (e) =>
-        progress(`下載地圖 ${Math.round(e.loaded / 1048576)} MB`),
+        progress("下載地圖 {size} MB", {
+          size: Math.round(e.loaded / 1048576),
+        }),
       );
       await installSourceMaterials(
         THREE,
@@ -66,7 +123,7 @@ function loadModel(progress: (s: string) => void) {
           onTexture: (texture: THREE.Texture) =>
             cachedRenderer?.initTexture(texture),
           onProgress: (n: number, t: number) =>
-            progress(`準備材質 ${n} / ${t}`),
+            progress("準備材質 {count} / {total}", { count: n, total: t }),
         },
       );
       // These normal-overlay brick-edge cards lack the source engine's decal blending.
@@ -89,11 +146,17 @@ function loadModel(progress: (s: string) => void) {
             m.polygonOffsetUnits = -1;
           }
       });
-      draco.dispose();
       progress("整理地圖繪製批次…");
       return batchStaticMap(g.scene);
-    })();
-  return modelPromise;
+    } finally {
+      draco.dispose();
+    }
+  })();
+  currentModel = { id: mapId, promise };
+  void promise.catch(() => {
+    if (currentModel?.promise === promise) currentModel = undefined;
+  });
+  return promise;
 }
 export default function Viewer3D({
   agent,
@@ -102,15 +165,18 @@ export default function Viewer3D({
   agent: Agent;
   board: Board;
 }) {
+  const { t } = useLocale();
+  const { mapId } = board;
   const host = useRef<HTMLDivElement>(null),
-    engine = useRef<any>(null),
-    [status, setStatus] = useState("準備 3D 地圖…"),
+    engine = useRef<ViewerEngine | null>(null),
+    [status, setStatus] = useState<Progress | null>(["準備 3D 地圖…"]),
     [floors, setFloors] = useState<number[]>([]),
     [ground, setGround] = useState<number | null>(null),
     [angle, setAngle] = useState(agent.heading),
     [failed, setFailed] = useState(false),
     [modelVersion, setModelVersion] = useState(0),
-    [assetStatus, setAssetStatus] = useState(""),
+    [assetStatus, setAssetStatus] = useState<Progress | null>(null),
+    [assetErrors, setAssetErrors] = useState(false),
     [benchmarkRunning, setBenchmarkRunning] = useState(false),
     [performanceInfo, setPerformanceInfo] = useState({
       calls: 0,
@@ -125,12 +191,11 @@ export default function Viewer3D({
     let alive = true;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#b4cce2");
-    scene.add(new THREE.HemisphereLight(0xdcefff, 0x8b8f80, 3.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.8);
-    sun.position.set(-35, 80, 25);
-    scene.add(sun);
+    installMapLighting(scene, mapId);
     const camera = new THREE.PerspectiveCamera(
-      (2 * Math.atan(Math.tan((103 * Math.PI) / 360) / (16 / 9)) * 180) /
+      (2 *
+        Math.atan(Math.tan((HORIZONTAL_FOV * Math.PI) / 360) / (16 / 9)) *
+        180) /
         Math.PI,
       16 / 9,
       0.08,
@@ -154,22 +219,22 @@ export default function Viewer3D({
     const overlays = new THREE.Group();
     scene.add(overlays);
     let dirty = true;
-    const api = {
-      scene,
+    const api: ViewerEngine = {
       camera,
       renderer,
       overlays,
-      model: null as THREE.Group | null,
+      model: null,
       ready: false,
       yaw: headingToYaw(agent.heading),
       pitch: 0,
+      benchmark: () => {},
       dirty: () => {
         dirty = true;
       },
     };
     engine.current = api;
     const resize = () => {
-      renderer.setSize(el.clientWidth, el.clientHeight);
+      renderer.setSize(el.clientWidth, el.clientHeight, false);
       dirty = true;
     };
     const ro = new ResizeObserver(resize);
@@ -194,6 +259,40 @@ export default function Viewer3D({
         setBenchmarkRunning(true);
       },
     });
+    let drag = false,
+      lx = 0,
+      ly = 0;
+    const down = (e: PointerEvent) => {
+      if (!api.ready) return;
+      drag = true;
+      renderer.setPixelRatio(movingRatio);
+      lx = e.clientX;
+      ly = e.clientY;
+      renderer.domElement.setPointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      api.yaw -= (e.clientX - lx) * 0.004;
+      api.pitch = THREE.MathUtils.clamp(
+        api.pitch - (e.clientY - ly) * 0.004,
+        -1.48,
+        1.48,
+      );
+      lx = e.clientX;
+      ly = e.clientY;
+      camera.rotation.set(api.pitch, api.yaw, 0);
+      dirty = true;
+    };
+    const up = () => {
+      drag = false;
+      renderer.setPixelRatio(restingRatio);
+      dirty = true;
+      setAngle(yawToHeading(api.yaw));
+    };
+    renderer.domElement.addEventListener("pointerdown", down);
+    renderer.domElement.addEventListener("pointermove", move);
+    renderer.domElement.addEventListener("pointerup", up);
+    renderer.domElement.addEventListener("pointercancel", up);
     renderer.setAnimationLoop((time: number) => {
       const benchmarking = benchmarkStart > 0;
       if (benchmarking) {
@@ -238,56 +337,24 @@ export default function Viewer3D({
         }
       }
     });
-    let drag = false,
-      lx = 0,
-      ly = 0;
-    const down = (e: PointerEvent) => {
-      if (!api.ready) return;
-      drag = true;
-      renderer.setPixelRatio(movingRatio);
-      lx = e.clientX;
-      ly = e.clientY;
-      renderer.domElement.setPointerCapture(e.pointerId);
-    };
-    const move = (e: PointerEvent) => {
-      if (!drag) return;
-      api.yaw -= (e.clientX - lx) * 0.004;
-      api.pitch = THREE.MathUtils.clamp(
-        api.pitch - (e.clientY - ly) * 0.004,
-        -1.48,
-        1.48,
-      );
-      lx = e.clientX;
-      ly = e.clientY;
-      camera.rotation.set(api.pitch, api.yaw, 0);
-      dirty = true;
-    };
-    const up = () => {
-      drag = false;
-      renderer.setPixelRatio(restingRatio);
-      dirty = true;
-      setAngle(yawToHeading(api.yaw));
-    };
-    renderer.domElement.addEventListener("pointerdown", down);
-    renderer.domElement.addEventListener("pointermove", move);
-    renderer.domElement.addEventListener("pointerup", up);
-    renderer.domElement.addEventListener("pointercancel", up);
-    loadModel(setStatus)
+    loadModel(mapId, (...message) => {
+      if (alive) setStatus(message);
+    })
       .then(async (model) => {
         if (!alive) return;
         api.model = model;
         scene.add(model);
         model.updateMatrixWorld(true);
         if (warmedMap !== model) {
-          const { x, z } = toWorld(agent.u, agent.v),
-            y = agentGround(x, z, agent.surfaceY);
+          const { x, z } = toWorld(agent.u, agent.v, mapId),
+            y = agentGround(x, z, agent.surfaceY, null, mapId);
           if (y !== null) camera.position.set(x, y + agent.eyeHeight, z);
-          setStatus("準備環視材質…");
+          setStatus(["準備環視材質…"]);
           await renderer.compileAsync(scene, camera);
           // Prepare visibility-dependent batch buffers once, before enabling pointer input.
           for (let i = 0; i < 8; i++) {
             if (!alive) return;
-            setStatus(`準備環視 ${i + 1} / 8`);
+            setStatus(["準備環視 {count} / 8", { count: i + 1 }]);
             camera.rotation.set(0, api.yaw + (i * Math.PI) / 4, 0);
             renderer.render(scene, camera);
             await new Promise<void>((resolve) =>
@@ -299,15 +366,17 @@ export default function Viewer3D({
         }
         camera.rotation.set(api.pitch, api.yaw, 0);
         api.ready = true;
-        setStatus("");
+        setStatus(null);
         setModelVersion((v) => v + 1);
       })
       .catch((e) => {
         if (alive) {
-          setStatus("3D 載入失敗，仍可返回 2D 編輯。" + String(e));
+          setStatus([
+            "3D 載入失敗，仍可返回 2D 編輯。{error}",
+            { error: String(e) },
+          ]);
           setFailed(true);
         }
-        modelPromise = undefined as any;
       });
     return () => {
       alive = false;
@@ -327,16 +396,16 @@ export default function Viewer3D({
   useEffect(() => {
     const e = engine.current;
     if (!e?.model) return;
-    const { x, z } = toWorld(agent.u, agent.v),
-      ys = agentFloors(x, z);
+    const { x, z } = toWorld(agent.u, agent.v, mapId),
+      ys = agentFloors(x, z, mapId);
     setFloors(ys);
-    const y = agentGround(x, z, agent.surfaceY);
+    const y = agentGround(x, z, agent.surfaceY, null, mapId);
     setGround(y);
     if (y === null) {
-      setStatus("此處無法站立，請返回 2D 將人物移至通道。");
+      setStatus(["此處無法站立，請返回 2D 將人物移至通道。"]);
       return;
     }
-    setStatus("");
+    setStatus(null);
     e.camera.position.set(x, y + agent.eyeHeight, z);
     e.dirty();
   }, [
@@ -368,7 +437,8 @@ export default function Viewer3D({
       errors = 0;
     const pending: Promise<void>[] = [],
       texture = prepareFx(e.dirty);
-    setAssetStatus("準備人物與技能模型…");
+    setAssetStatus(["準備人物與技能模型…"]);
+    setAssetErrors(false);
     for (const object of board.objects) {
       if (
         (object.kind !== "smoke" &&
@@ -377,18 +447,23 @@ export default function Viewer3D({
         object.id === agent.id
       )
         continue;
-      const { x, z } = toWorld(object.u, object.v);
+      const { x, z } = toWorld(object.u, object.v, mapId);
       const isSmoke =
         object.kind === "smoke" ||
         (object.kind === "ability" &&
           abilityDefinition(object.agentKey, object.slot)?.shape === "smoke");
       const y =
         object.kind === "agent"
-          ? agentGround(x, z, object.surfaceY)
+          ? agentGround(x, z, object.surfaceY, null, mapId)
           : (object.surfaceY ??
             (isSmoke
-              ? smokeSurface(e.model, object.u, object.v)
-              : defaultSurface(surfacesAt(e.model, object.u, object.v))));
+              ? smokeSurface(e.model, object.u, object.v, mapId)
+              : defaultSurface(
+                  surfacesAt(e.model, object.u, object.v, mapId),
+                  mapId === ASCENT.id
+                    ? undefined
+                    : (agentGround(x, z, null, null, mapId) ?? undefined),
+                )));
       if (y === null) continue;
       const anchor = new THREE.Group();
       anchor.position.set(x, y, z);
@@ -460,9 +535,11 @@ export default function Viewer3D({
     }
     void Promise.all(pending).then(() => {
       if (!cancelled)
-        setAssetStatus(
-          `原始人物 ${people} · 原始裝置 ${devices}${errors ? " · 部分載入失敗" : ""}`,
-        );
+        setAssetStatus([
+          "原始人物 {people} · 原始裝置 {devices}",
+          { people, devices },
+        ]);
+      setAssetErrors(errors > 0);
     });
     e.dirty();
     return () => {
@@ -473,18 +550,22 @@ export default function Viewer3D({
     <div className="pov-shell">
       <div className="pov-bar">
         <span className="live-dot" />
-        固定 POV <strong>{agent.label}</strong>
-        <span>按住畫面拖曳環視 · 不移動位置</span>
+        {t("固定 POV")} <strong>{agent.label}</strong>
+        <span>{t("按住畫面拖曳環視 · 不移動位置")}</span>
       </div>
-      <div className="pov-frame" ref={host} data-testid="pov-canvas" />
-      {status && (
-        <div className={"loading " + (failed ? "error" : "")}>{status}</div>
-      )}
+      <div className="pov-viewport">
+        <div className="pov-frame" ref={host} data-testid="pov-canvas" />
+        {status && (
+          <div className={"loading " + (failed ? "error" : "")}>
+            {t(...status)}
+          </div>
+        )}
+      </div>
       <div className="pov-controls">
         <label>
-          站立地表{" "}
+          {t("站立地表")}
           <select
-            aria-label="站立地表"
+            aria-label={t("站立地表")}
             value={agent.surfaceY ?? ""}
             onChange={(e) =>
               run([
@@ -499,7 +580,7 @@ export default function Viewer3D({
               ])
             }
           >
-            <option value="">自動偵測</option>
+            <option value="">{t("自動偵測")}</option>
             {[
               ...new Set([
                 ...floors,
@@ -529,31 +610,43 @@ export default function Viewer3D({
             ])
           }
         >
-          將目前朝向套用至 2D
+          {t("將目前朝向套用至 2D")}
         </button>
         <span>
-          朝向 {Math.round(angle)}° · 地表 {ground?.toFixed(2) ?? "—"} m
+          {t("朝向 {angle}° · 地表 {ground} m", {
+            angle: Math.round(angle),
+            ground: ground?.toFixed(2) ?? "—",
+          })}
         </span>
       </div>
       <details className="performance-details">
-        <summary>效能資訊</summary>
+        <summary>{t("效能資訊")}</summary>
         <button
           disabled={benchmarkRunning || !!status}
           onClick={() => engine.current?.benchmark()}
         >
-          {benchmarkRunning ? "正在環視測試…" : "測試 360° 環視"}
+          {benchmarkRunning ? t("正在環視測試…") : t("測試 360° 環視")}
         </button>
         <p>
-          繪製批次 {performanceInfo.calls} · 三角形{" "}
-          {Math.round(performanceInfo.triangles / 1000)} 千 · GPU 貼圖{" "}
-          {performanceInfo.textures} · 環視平均{" "}
-          {performanceInfo.frame.toFixed(1)} ms · P95{" "}
-          {performanceInfo.p95.toFixed(1)} ms
+          {t(
+            "繪製批次 {calls} · 三角形 {triangles} 千 · GPU 貼圖 {textures} · 環視平均 {mean} ms · P95 {p95} ms",
+            {
+              calls: performanceInfo.calls,
+              triangles: Math.round(performanceInfo.triangles / 1000),
+              textures: performanceInfo.textures,
+              mean: performanceInfo.frame.toFixed(1),
+              p95: performanceInfo.p95.toFixed(1),
+            },
+          )}
         </p>
       </details>
       <p className="pov-caption">
-        水平視野 103° · 16:9 · 眼高 {agent.eyeHeight.toFixed(2)} m（待實景校正）
-        · {assetStatus} · 範圍特效為重建示意
+        {t("水平視野 103° · 16:9 · 眼高 {height} m（待實景校正）", {
+          height: agent.eyeHeight.toFixed(2),
+        })}
+        {assetStatus && ` · ${t(...assetStatus)}`}
+        {assetErrors && ` · ${t("部分載入失敗")}`}
+        {` · ${t("範圍特效為重建示意")}`}
       </p>
     </div>
   );

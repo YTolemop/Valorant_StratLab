@@ -3,24 +3,28 @@ import { abilityDefinition } from "./abilities";
 import { chargeLimit } from "./ability-charges";
 import agents from "./agents.json";
 import { agentGround } from "./placement";
-export const MAP_REVISION = "ascent-local-20261022-alpha193";
+import { ASCENT, mapDefinition, hasMap } from "./maps";
+export { MAPS } from "./maps";
+export const MAP_REVISION = ASCENT.revision;
 export const WORLD = {
-  xMultiplier: 0.007,
-  zMultiplier: -0.007,
-  xOffset: 0.813895,
-  zOffset: 0.573242,
+  xMultiplier: ASCENT.xMultiplier,
+  zMultiplier: ASCENT.zMultiplier,
+  xOffset: ASCENT.xOffset,
+  zOffset: ASCENT.zOffset,
 };
 // API minimap u corresponds to game Y (= world Z); v corresponds to game X.
-export function toWorld(u: number, v: number) {
+export function toWorld(u: number, v: number, mapId?: string) {
+  const map = mapDefinition(mapId);
   return {
-    x: (v - WORLD.zOffset) / WORLD.zMultiplier,
-    z: (u - WORLD.xOffset) / WORLD.xMultiplier,
+    x: (v - map.zOffset) / map.zMultiplier,
+    z: (u - map.xOffset) / map.xMultiplier,
   };
 }
-export function toMap(x: number, z: number) {
+export function toMap(x: number, z: number, mapId?: string) {
+  const map = mapDefinition(mapId);
   return {
-    u: z * WORLD.xMultiplier + WORLD.xOffset,
-    v: x * WORLD.zMultiplier + WORLD.zOffset,
+    u: z * map.xMultiplier + map.xOffset,
+    v: x * map.zMultiplier + map.zOffset,
   };
 }
 export const normalizeHeading = (h: number) => ((h % 360) + 360) % 360;
@@ -29,7 +33,8 @@ export const yawToHeading = (y: number) =>
   normalizeHeading(((-y - Math.PI / 2) * 180) / Math.PI);
 export const clamp = (n: number, min = 0, max = 1) =>
   Math.max(min, Math.min(max, n));
-export const mapMeters = (meters: number) => meters * WORLD.xMultiplier;
+export const mapMeters = (meters: number, mapId?: string) =>
+  meters * mapDefinition(mapId).xMultiplier;
 const uv = z.number().finite().min(0).max(1);
 const base = {
   id: z.string().min(1).max(80),
@@ -224,16 +229,18 @@ export function abilityCaster(
 function horizontalDistance(
   a: { u: number; v: number },
   b: { u: number; v: number },
+  mapId: string,
 ) {
-  const start = toWorld(a.u, a.v),
-    end = toWorld(b.u, b.v);
+  const start = toWorld(a.u, a.v, mapId),
+    end = toWorld(b.u, b.v, mapId);
   return Math.hypot(end.x - start.x, end.z - start.z);
 }
 
 function checkAbilityRange(
   objects: Entity[],
   object: Ability,
-  previous?: Entity,
+  previous: Entity | undefined,
+  mapId: string,
 ) {
   const d = abilityDefinition(object.agentKey, object.slot)!;
   const old =
@@ -258,14 +265,14 @@ function checkAbilityRange(
     object.ownerId,
   );
   if (!caster) return;
-  const distance = horizontalDistance(caster, object);
+  const distance = horizontalDistance(caster, object, mapId);
   const oldCaster =
     old && abilityCaster(objects, old.agentKey, old.team, old.ownerId);
   if (
     distance > d.castRange + 1e-6 &&
     (oldCaster?.id !== caster.id ||
       !old ||
-      distance > horizontalDistance(caster, old) + 1e-6)
+      distance > horizontalDistance(caster, old, mapId) + 1e-6)
   )
     throw Error(`超出施放距離：${d.name}最多 ${d.castRange} 公尺`);
 }
@@ -275,12 +282,18 @@ export const BoardSchema = z
     schemaVersion: z.literal(1),
     id: z.string().max(80),
     name: z.string().min(1).max(80),
-    mapId: z.literal("ascent"),
-    mapRevision: z.literal(MAP_REVISION),
+    mapId: z.custom<string>(hasMap),
+    mapRevision: z.string(),
     objects: z.array(EntitySchema).max(300),
   })
   .strict()
   .superRefine((b, ctx) => {
+    if (b.mapRevision !== mapDefinition(b.mapId).revision)
+      ctx.addIssue({
+        code: "custom",
+        path: ["mapRevision"],
+        message: "地圖版本不符",
+      });
     if (new Set(b.objects.map((o) => o.id)).size !== b.objects.length)
       ctx.addIssue({ code: "custom", message: "物件 ID 不可重複" });
   });
@@ -327,15 +340,15 @@ export function applyCommands(
       const object = EntitySchema.parse(c.object);
       if (!replay && object.kind === "ability") {
         checkAbilityStock(result.objects, object);
-        checkAbilityRange(result.objects, object);
+        checkAbilityRange(result.objects, object, undefined, board.mapId);
       }
       if (object.kind === "agent" && !replay) {
         if (teamSize(result.objects, object.team) >= TEAM_LIMIT)
           throw Error("每一方最多只能放置 5 位特務");
         if (findTeamAgent(result.objects, object.agentKey, object.team))
           throw Error("同一方不能重複配置相同特務");
-        const { x, z } = toWorld(object.u, object.v),
-          ground = agentGround(x, z, object.surfaceY);
+        const { x, z } = toWorld(object.u, object.v, board.mapId),
+          ground = agentGround(x, z, object.surfaceY, null, board.mapId);
         if (ground === null) throw Error("這裡無法站立，請避開牆體與障礙物");
         object.surfaceY = ground;
       }
@@ -352,7 +365,7 @@ export function applyCommands(
     const object = EntitySchema.parse({ ...result.objects[i], ...c.fields });
     if (!replay && object.kind === "ability") {
       checkAbilityStock(result.objects, object, result.objects[i]);
-      checkAbilityRange(result.objects, object, result.objects[i]);
+      checkAbilityRange(result.objects, object, result.objects[i], board.mapId);
     }
     if (
       !replay &&
@@ -372,11 +385,19 @@ export function applyCommands(
     )
       throw Error("同一方不能重複配置相同特務");
     if (
+      !replay &&
       object.kind === "agent" &&
       ["u", "v", "surfaceY"].some((k) => k in c.fields)
     ) {
-      const { x, z } = toWorld(object.u, object.v),
-        ground = agentGround(x, z, object.surfaceY);
+      const { x, z } = toWorld(object.u, object.v, board.mapId);
+      const moved = object.u !== previous.u || object.v !== previous.v;
+      const ground = agentGround(
+        x,
+        z,
+        "surfaceY" in c.fields ? object.surfaceY : null,
+        moved && previous.kind === "agent" ? previous.surfaceY : null,
+        board.mapId,
+      );
       if (ground === null) throw Error("這裡無法站立，已保留原本位置");
       object.surfaceY = ground;
     }
@@ -417,14 +438,22 @@ export function inverseCommands(
   }
   return inverse;
 }
-export function createDemo(): Board {
-  const at = (x: number, z: number) => toMap(x, z);
+export function createBlankBoard(mapId: Board["mapId"] = ASCENT.id): Board {
   return {
     schemaVersion: 1,
     id: crypto.randomUUID(),
+    name: "未命名戰術",
+    mapId,
+    mapRevision: mapDefinition(mapId).revision,
+    objects: [],
+  };
+}
+
+export function createDemo(): Board {
+  const at = (x: number, z: number) => toMap(x, z);
+  return {
+    ...createBlankBoard(),
     name: "A 點夾攻 · 第一套戰術",
-    mapId: "ascent",
-    mapRevision: MAP_REVISION,
     objects: [
       {
         id: crypto.randomUUID(),

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { KonvaEventObject } from "konva/lib/Node";
 import {
   Stage,
@@ -17,28 +17,44 @@ import {
   abilityStock,
   abilityCaster,
   toWorld,
+  toMap,
   mapMeters,
   normalizeHeading,
   makeAbility,
   type Entity,
+  type Agent,
   type Ability,
 } from "./domain";
 import AbilityGlyph from "./AbilityGlyph";
 import { abilityDefinition } from "./abilities";
 import agents from "./agents.json";
 import { agentGround } from "./placement";
+import { visionPolygon } from "./vision";
+import { useLocale, usePreferences } from "./locale";
+import ascentCallouts from "./ascent-callouts.json";
+import authoredLabelPositions from "./map-label-positions.json";
+import { mapDefinition } from "./maps";
 import {
   viewPoint as project,
   boardPoint as unproject,
   viewHeading,
+  boardRotation,
 } from "./board-coordinates";
 const colors = { attack: "#ff9975", defense: "#65ddc9" };
+// Market and Pizza have almost the same Y on the rotated minimap.
+const calloutOffsets: Record<string, number> = {
+  "Mid Market": -10,
+  "Mid Pizza": 9,
+};
 function useImage(url: string) {
   const [im, set] = useState<HTMLImageElement>();
   useEffect(() => {
     const i = new Image();
     i.onload = () => set(i);
     i.src = url;
+    return () => {
+      i.onload = null;
+    };
   }, [url]);
   return im;
 }
@@ -55,22 +71,90 @@ function Portrait({ url }: { url: string }) {
     />
   );
 }
+
+function AgentVision({
+  agent,
+  flipped,
+  selected,
+  mapId,
+}: {
+  agent: Agent;
+  flipped: boolean;
+  selected: boolean;
+  mapId: string;
+}) {
+  const { clockwiseTurns } = mapDefinition(mapId);
+  const { x, z } = toWorld(agent.u, agent.v, mapId);
+  const ground = agentGround(x, z, agent.surfaceY, null, mapId);
+  const points = useMemo(
+    () =>
+      ground === null
+        ? []
+        : visionPolygon(
+            x,
+            z,
+            ground + agent.eyeHeight,
+            agent.heading,
+            mapId,
+          ).map((distance) => mapMeters(distance, mapId) * 1000),
+    [x, z, ground, agent.eyeHeight, agent.heading, mapId],
+  );
+  if (!points.length) return null;
+
+  const { x: boardX, y: boardY } = project(
+    agent.u,
+    agent.v,
+    flipped,
+    clockwiseTurns,
+  );
+  const color = colors[agent.team];
+  return (
+    <Line
+      name="agent-vision"
+      x={boardX * 1000}
+      y={boardY * 1000}
+      rotation={(boardRotation(clockwiseTurns, flipped) - 1) * 90}
+      points={points}
+      closed
+      fill={color + (selected ? "44" : "25")}
+      stroke={color + (selected ? "bb" : "60")}
+      strokeWidth={selected ? 2 : 1.5}
+      listening={false}
+    />
+  );
+}
 export default function BoardCanvas({
   trash,
 }: {
   trash: RefObject<HTMLButtonElement | null>;
 }) {
+  const { language, t } = useLocale();
+  const showCallouts = usePreferences((state) => state.callouts);
   const s = useBoard(),
     host = useRef<HTMLDivElement>(null),
     stage = useRef<any>(null),
     [size, setSize] = useState({ width: 800, height: 700 }),
     [zoom, setZoom] = useState(1),
     [pan, setPan] = useState({ x: 0, y: 0 }),
+    [aim, setAim] = useState<{ id: string; heading: number } | null>(null),
     [drawing, setDrawing] = useState<Entity | null>(null);
   const flipped = s.team === "defense";
-  const viewPoint = (u: number, v: number) => project(u, v, flipped);
-  const boardPoint = (x: number, y: number) => unproject(x, y, flipped);
-  const map = useImage("/maps/ascent/minimap.png");
+  const mapId = s.board.mapId;
+  const { clockwiseTurns, callouts } = mapDefinition(mapId);
+  const rotation = boardRotation(clockwiseTurns, flipped);
+  const viewPoint = (u: number, v: number) =>
+    project(u, v, flipped, clockwiseTurns);
+  const boardPoint = (x: number, y: number) =>
+    unproject(x, y, flipped, clockwiseTurns);
+  const mapCallouts = useMemo(() => {
+    const positions: Record<string, Record<string, number[]>> = authoredLabelPositions;
+    return (callouts ?? ascentCallouts).map((point) => {
+      const authored = positions[mapId]?.[point.en];
+      const [x, z] = authored ?? [point.x, point.y];
+      return { ...point, ...toMap(x / 100, z / 100, mapId), authored: !!authored };
+    });
+  }, [callouts, mapId]);
+  const map = useImage(`/maps/${s.board.mapId}/minimap.png`);
   const panning = useRef<{
     x: number;
     y: number;
@@ -84,7 +168,8 @@ export default function BoardCanvas({
     ro.observe(host.current!);
     return () => ro.disconnect();
   }, []);
-  const scale = (Math.min(size.width, size.height) / 1000) * 0.95 * zoom;
+  const scale =
+    (Math.max(1, Math.min(size.width, size.height)) / 1000) * 0.95 * zoom;
   const noteScale = Math.max(1, 0.8 / scale);
   const offset = {
     x: (size.width - 1000 * scale) / 2 + pan.x,
@@ -101,6 +186,12 @@ export default function BoardCanvas({
   };
   const patch = (id: string, fields: Record<string, unknown>) =>
     s.run([{ type: "patch", id, fields }]);
+  const pointerHeading = (agent: Agent) => {
+    const p = point();
+    return normalizeHeading(
+      (Math.atan2(p.u - agent.u, -(p.v - agent.v)) * 180) / Math.PI,
+    );
+  };
   const armedAbility =
     s.tool === "ability"
       ? abilityDefinition(s.agentKey, s.abilitySlot)
@@ -348,8 +439,13 @@ export default function BoardCanvas({
   function render(o: Entity) {
     const invalid =
       o.kind === "agent" &&
-      agentGround(toWorld(o.u, o.v).x, toWorld(o.u, o.v).z, o.surfaceY) ===
-        null;
+      agentGround(
+        toWorld(o.u, o.v, mapId).x,
+        toWorld(o.u, o.v, mapId).z,
+        o.surfaceY,
+        null,
+        mapId,
+      ) === null;
     const selected = o.id === s.selected,
       c = invalid ? "#ff6767" : colors[o.team];
     const common = {
@@ -443,13 +539,13 @@ export default function BoardCanvas({
         ) : o.kind === "smoke" ? (
           <>
             <Circle
-              radius={mapMeters(o.radius) * 1000}
+              radius={mapMeters(o.radius, mapId) * 1000}
               fill={c + "33"}
               stroke={c}
               strokeWidth={selected ? 3 : 1.5}
               dash={[7, 5]}
             />
-            <Text text="煙" x={-8} y={-8} fill={c} fontSize={16} />
+            <Text text={t("煙")} x={-8} y={-8} fill={c} fontSize={16} />
           </>
         ) : o.kind === "note" ? (
           <>
@@ -489,14 +585,7 @@ export default function BoardCanvas({
           </>
         ) : (
           <>
-            <Group rotation={viewHeading(o.heading, flipped)}>
-              <Line
-                points={[0, -20, -18, -48, 18, -48, 0, -20]}
-                closed
-                fill={c + "55"}
-                stroke={c}
-                strokeWidth={1.5}
-              />
+            <Group rotation={viewHeading(o.heading, flipped, clockwiseTurns)}>
               {selected && (
                 <Circle
                   x={0}
@@ -506,15 +595,12 @@ export default function BoardCanvas({
                   draggable
                   onDragMove={(e) => {
                     e.cancelBubble = true;
+                    setAim({ id: o.id, heading: pointerHeading(o) });
                   }}
                   onDragEnd={(e) => {
                     e.cancelBubble = true;
-                    const p = point();
-                    patch(o.id, {
-                      heading: normalizeHeading(
-                        (Math.atan2(p.u - o.u, -(p.v - o.v)) * 180) / Math.PI,
-                      ),
-                    });
+                    patch(o.id, { heading: pointerHeading(o) });
+                    setAim(null);
                     e.target.position({ x: 0, y: -47 });
                   }}
                 />
@@ -563,8 +649,9 @@ export default function BoardCanvas({
       onDrop={drop}
     >
       <div className="map-tag">
-        <i /> ASCENT{" "}
-        <span>{flipped ? "進攻方 ↑ · 防守方 ↓" : "防守方 ↑ · 進攻方 ↓"}</span>
+        <span>
+          {flipped ? t("進攻方 ↑ · 防守方 ↓") : t("防守方 ↑ · 進攻方 ↓")}
+        </span>
       </div>
       <Stage
         ref={stage}
@@ -586,19 +673,68 @@ export default function BoardCanvas({
         <Layer x={offset.x} y={offset.y} scaleX={scale} scaleY={scale}>
           <KImage
             name="map"
-            x={flipped ? 0 : 1000}
-            y={flipped ? 1000 : 0}
-            rotation={flipped ? 270 : 90}
+            x={rotation === 1 || rotation === 2 ? 1000 : 0}
+            y={rotation === 2 || rotation === 3 ? 1000 : 0}
+            rotation={rotation * 90}
             image={map}
             width={1000}
             height={1000}
             opacity={0.9}
           />
+          {showCallouts &&
+            scale > 0 &&
+            mapCallouts.map((callout) => {
+              const { x, y } = viewPoint(callout.u, callout.v);
+              const label = callout[language].replace(
+                / Side Spawn$/,
+                "\nSide Spawn",
+              );
+              const lines = label.includes("\n") ? 2 : 1;
+              const labelOffset = callout.authored
+                ? 0
+                : (calloutOffsets[callout.en] ?? 0) * (flipped ? -1 : 1);
+              return (
+                <Text
+                  key={callout.en}
+                  name="map-callout"
+                  text={label}
+                  x={x * 1000 - 76 / scale}
+                  y={y * 1000 + (labelOffset - 8 * lines) / scale}
+                  width={152 / scale}
+                  align="center"
+                  fontFamily="system-ui, Microsoft JhengHei, sans-serif"
+                  fontSize={14 / scale}
+                  fontStyle="bold"
+                  lineHeight={1.12}
+                  fill="#f1f6f8"
+                  stroke="#101a23"
+                  strokeWidth={3 / scale}
+                  fillAfterStrokeEnabled
+                  listening={false}
+                />
+              );
+            })}
+          {s.board.objects.map(
+            (object) =>
+              object.kind === "agent" && (
+                <AgentVision
+                  key={object.id}
+                  mapId={mapId}
+                  agent={
+                    aim?.id === object.id
+                      ? { ...object, heading: aim.heading }
+                      : object
+                  }
+                  flipped={flipped}
+                  selected={object.id === s.selected}
+                />
+              ),
+          )}
           {castCenter && armedAbility?.castRange && (
             <Circle
               x={castCenter.x * 1000}
               y={castCenter.y * 1000}
-              radius={mapMeters(armedAbility.castRange) * 1000}
+              radius={mapMeters(armedAbility.castRange, mapId) * 1000}
               stroke={colors[s.team]}
               fill={colors[s.team] + "14"}
               strokeWidth={1.5 / scale}
@@ -612,14 +748,14 @@ export default function BoardCanvas({
       </Stage>
       <div className="zoom-controls">
         <button
-          aria-label="縮小地圖"
+          aria-label={t("縮小地圖")}
           onClick={() => setZoom((z) => Math.max(0.65, z / 1.2))}
         >
           −
         </button>
         <span>{Math.round(zoom * 100)}%</span>
         <button
-          aria-label="放大地圖"
+          aria-label={t("放大地圖")}
           onClick={() => setZoom((z) => Math.min(3, z * 1.2))}
         >
           ＋
@@ -630,15 +766,15 @@ export default function BoardCanvas({
             setPan({ x: 0, y: 0 });
           }}
         >
-          置中
+          {t("置中")}
         </button>
       </div>
       <div className="canvas-hint">
         {s.tool === "select"
-          ? "右鍵平移 · 雙擊特務開啟 POV · 拖到垃圾桶刪除"
+          ? t("右鍵平移 · 雙擊特務開啟 POV · 拖到垃圾桶刪除")
           : s.tool === "arrow" || s.tool === "pen"
-            ? "在地圖上按住拖曳繪製"
-            : "點擊地圖放置物件"}
+            ? t("在地圖上按住拖曳繪製")
+            : t("點擊地圖放置物件")}
       </div>
     </div>
   );

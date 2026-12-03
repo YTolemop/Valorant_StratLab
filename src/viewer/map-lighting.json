@@ -1,0 +1,238 @@
+{
+  "abyss": [
+    {
+      "actor": "Sun2",
+      "layer": "Infinity_Lighting.usda",
+      "direction": [
+        -0.405662824,
+        0.89301299,
+        0.194847306
+      ],
+      "color": [
+        1.0,
+        0.9098039,
+        0.81960785
+      ],
+      "sourceIntensity": 7.0
+    }
+  ],
+  "ascent": [
+    {
+      "actor": "Sun",
+      "layer": "Ascent_Lighting.usda",
+      "direction": [
+        -0.686934873,
+        0.621872941,
+        0.376024634
+      ],
+      "color": [
+        1.0,
+        0.8235294,
+        0.5921569
+      ],
+      "sourceIntensity": 7.0
+    }
+  ],
+  "bind": [
+    {
+      "actor": "Sun",
+      "layer": "Duality_Lighting.usda",
+      "direction": [
+        -0.456854931,
+        0.542396297,
+        -0.705045976
+      ],
+      "color": [
+        1.0,
+        0.78431374,
+        0.57254905
+      ],
+      "sourceIntensity": 7.0
+    }
+  ],
+  "breeze": [
+    {
+      "actor": "Sun",
+      "layer": "Foxtrot_Lighting.usda",
+      "direction": [
+        -0.410343748,
+        0.809060359,
+        -0.420760436
+      ],
+      "color": [
+        1.0,
+        0.88235295,
+        0.7529412
+      ],
+      "sourceIntensity": 9.0
+    }
+  ],
+  "corrode": [
+    {
+      "actor": "Sun",
+      "layer": "Rook_Lighting.usda",
+      "direction": [
+        0.392227578,
+        0.801418529,
+        0.451537228
+      ],
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sourceIntensity": 8.0
+    }
+  ],
+  "fracture": [
+    {
+      "actor": "Light_Source",
+      "layer": "Canyon_Lighting.usda",
+      "direction": [
+        0.522217133,
+        0.828585515,
+        0.201829908
+      ],
+      "color": [
+        1.0,
+        0.92941177,
+        0.8745098
+      ],
+      "sourceIntensity": 7.0
+    }
+  ],
+  "haven": [
+    {
+      "actor": "Light_Source",
+      "layer": "Triad_Lighting.usda",
+      "direction": [
+        -0.324033408,
+        0.865449144,
+        0.382099632
+      ],
+      "color": [
+        1.0,
+        0.9411765,
+        0.84705883
+      ],
+      "sourceIntensity": 7.0
+    }
+  ],
+  "icebox": [
+    {
+      "actor": "Light_Source",
+      "layer": "Port_Lighting.usda",
+      "direction": [
+        0.699193723,
+        0.502373985,
+        -0.508673291
+      ],
+      "color": [
+        0.9882353,
+        0.7411765,
+        0.52156866
+      ],
+      "sourceIntensity": 6.5
+    }
+  ],
+  "lotus": [
+    {
+      "actor": "Light_Source",
+      "layer": "Jam_Lighting.usda",
+      "direction": [
+        0.166365353,
+        0.862220128,
+        0.478433924
+      ],
+      "color": [
+        1.0,
+        0.7921569,
+        0.58431375
+      ],
+      "sourceIntensity": 7.5
+    }
+  ],
+  "pearl": [
+    {
+      "actor": "Sun",
+      "layer": "Pitt_Lighting.usda",
+      "direction": [
+        -0.591367687,
+        0.77714595,
+        -0.215240405
+      ],
+      "color": [
+        0.9254902,
+        0.8117647,
+        0.74509805
+      ],
+      "sourceIntensity": 3.0
+    }
+  ],
+  "split": [
+    {
+      "actor": "SunGray",
+      "layer": "Bonsai_Lighting.usda",
+      "direction": [
+        0.362257028,
+        0.87630662,
+        0.31757921
+      ],
+      "color": [
+        1.0,
+        0.87058824,
+        0.7294118
+      ],
+      "sourceIntensity": 8.0
+    }
+  ],
+  "summit": [
+    {
+      "actor": "DirectionalLight_Aurora_FillLight",
+      "layer": "Plummet_Lighting.usda",
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sourceIntensity": 7.0
+    },
+    {
+      "actor": "DirectionalLight_Sun",
+      "layer": "Plummet_Lighting.usda",
+      "direction": [
+        0.595274595,
+        -0.052402383,
+        0.80181179
+      ],
+      "color": [
+        0.99215686,
+        0.77254903,
+        0.5176471
+      ],
+      "sourceIntensity": 5.0
+    }
+  ],
+  "sunset": [
+    {
+      "actor": "Sun3",
+      "layer": "Juliett_Lighting.usda",
+      "direction": [
+        -0.813998523,
+        0.342718438,
+        -0.46898878
+      ],
+      "color": [
+        1.0,
+        0.83137256,
+        0.60784316
+      ],
+      "sourceIntensity": 7.0
+    }
+  ]
+}

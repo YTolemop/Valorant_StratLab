@@ -1,6 +1,11 @@
 import { it, expect } from "vitest";
-import { agentGround } from "../src/placement";
+import {
+  agentFloors,
+  agentGround,
+  correctPlacementGrid,
+} from "../src/placement";
 import { applyCommands, createDemo, toMap, type Agent } from "../src/domain";
+import callouts from "../src/ascent-callouts.json";
 it("allows actual grass-blended paving in B Main plaza and mid through the command boundary", () => {
   for (const [x, z, height] of [
     [-20, -30, 1],
@@ -73,4 +78,90 @@ it("provides valid standing positions for the example without moving old saved p
         applyCommands(empty, [{ type: "add", object: o }]),
       ).not.toThrow();
     }
+});
+
+it("uses the same standing height for a new placement and a drag onto a crate or stair", () => {
+  const board = createDemo();
+  const agent = board.objects[0] as Agent;
+  for (const [x, z, expected] of [
+    [62, -72.75, 7], // two-metre A Site crate
+    [64.5, -70.5, 6.6],
+    [57, -65, 5.26], // A Site stair/ramp
+  ]) {
+    const fields = { ...toMap(x, z), surfaceY: null };
+    const added = applyCommands({ ...board, objects: [] }, [
+      { type: "add", object: { ...agent, ...fields } },
+    ]);
+    const moved = applyCommands(board, [
+      { type: "patch", id: agent.id, fields },
+    ]);
+    const movedByCoordinates = applyCommands(board, [
+      { type: "patch", id: agent.id, fields: toMap(x, z) },
+    ]);
+    expect((added.objects[0] as Agent).surfaceY).toBeCloseTo(expected, 2);
+    expect(moved.objects[0]).toEqual(added.objects[0]);
+    expect(movedByCoordinates.objects[0]).toEqual(added.objects[0]);
+  }
+});
+
+it("keeps the lower walkway and upper A Rafters as distinct elevations", () => {
+  const floors = agentFloors(61.3, -82.1);
+  expect(floors).toHaveLength(2);
+  expect(floors[0]).toBeCloseTo(5, 1);
+  expect(floors[1]).toBeCloseTo(8.06, 1);
+  expect(agentGround(61.3, -82.1)).toBeCloseTo(8.06, 1);
+  expect(agentGround(61.3, -82.1, 5)).toBeCloseTo(5, 1);
+});
+
+it("removes the unsupported Ascent sample and accepts the confirmed replacement cells", () => {
+  expect(agentFloors(-25, -60.5)).toEqual([]);
+  const board = createDemo();
+  const agent = board.objects[0] as Agent;
+  const placed = applyCommands({ ...board, objects: [] }, [
+    { type: "add", object: { ...agent, ...toMap(70, -69.25), surfaceY: null } },
+  ]);
+  expect((placed.objects[0] as Agent).surfaceY).toBeCloseTo(5.12);
+});
+
+it("drops the unsupported Sunset height without mutating the input or losing a lower floor", () => {
+  const grid = {
+    version: 2,
+    step: 0.25,
+    x0: 9.75,
+    z0: -50.25,
+    width: 3,
+    depth: 3,
+    cells: { "4": [200, 400] },
+  };
+  expect(correctPlacementGrid("sunset", grid).cells["4"]).toEqual([200]);
+  expect(grid.cells["4"]).toEqual([200, 400]);
+});
+
+it("uses the measured Pearl ground height if a projection was the cell's only old surface", () => {
+  const grid = {
+    version: 2,
+    step: 0.25,
+    x0: 86,
+    z0: 45.75,
+    width: 2,
+    depth: 2,
+    cells: { "0": [1248] },
+  };
+  expect(correctPlacementGrid("pearl", grid).cells["0"]).toEqual([1109]);
+  expect(grid.cells["0"]).toEqual([1248]);
+});
+
+it("finds standing ground around every Ascent callout at the area's intended elevation", () => {
+  for (const callout of callouts) {
+    const areaHeights = [];
+    for (let dx = -2; dx <= 2; dx += 0.25)
+      for (let dz = -2; dz <= 2; dz += 0.25) {
+        const height = agentGround(callout.x / 100 + dx, callout.y / 100 + dz);
+        if (height !== null) areaHeights.push(height);
+      }
+    expect(
+      areaHeights.some((height) => Math.abs(height - callout.z / 100) < 1.5),
+      callout.en,
+    ).toBe(true);
+  }
 });

@@ -11,6 +11,7 @@ import {
   applyCommands,
   type Board,
 } from "../src/domain.ts";
+import { getPlacement, registerPlacement } from "../src/placement.ts";
 const root = process.cwd(),
   app = express(),
   server = createServer(app),
@@ -43,6 +44,11 @@ for (const code of existingCodes) {
     candidate = (candidate + 1) % 1_000_000;
   legacyAliases.set(numericCode(candidate), code);
 }
+async function ensurePlacement(mapId: string) {
+  if (getPlacement(mapId)) return;
+  const file = path.join(root, "public", "maps", mapId, "placement.json");
+  registerPlacement(mapId, JSON.parse(await readFile(file, "utf8")));
+}
 async function room(code: string) {
   if (!/^\d{6}$/.test(code)) throw Error("房號格式錯誤");
   const fileCode = legacyAliases.get(code) ?? code;
@@ -50,11 +56,13 @@ async function room(code: string) {
   const d = JSON.parse(
     await readFile(path.join(roomDirectory, fileCode + ".json"), "utf8"),
   );
+  const board = BoardSchema.parse(d.board);
+  await ensurePlacement(board.mapId);
   const loaded = rooms.get(fileCode);
   if (loaded) return loaded;
   const r = {
     fileCode,
-    board: BoardSchema.parse(d.board),
+    board,
     revision: Number(d.revision) || 0,
     clients: new Set<WebSocket>(),
   };
@@ -94,9 +102,10 @@ function broadcast(r: Room, extra = {}) {
   for (const s of r.clients) if (s.readyState === WebSocket.OPEN) s.send(msg);
 }
 app.use(express.json({ limit: "1mb" }));
-app.post("/api/rooms", (req, res) => {
+app.post("/api/rooms", async (req, res) => {
   try {
     const board = BoardSchema.parse(req.body);
+    await ensurePlacement(board.mapId);
     let code = "";
     do {
       code = numericCode(randomInt(1_000_000));
@@ -221,6 +230,6 @@ if (process.argv.includes("--prod")) {
   });
   app.use(vite.middlewares);
 }
-server.listen(port, "0.0.0.0", () =>
+server.listen(port, process.env.TACTICAL_HOST || "0.0.0.0", () =>
   console.log(`Tactical Lab http://localhost:${port}`),
 );

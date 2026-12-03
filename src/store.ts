@@ -1,9 +1,10 @@
 import { create } from "zustand";
 import { openDB } from "idb";
+import { loadMapData } from "./map-data";
 import {
   applyCommands,
   inverseCommands,
-  createDemo,
+  createBlankBoard,
   BoardSchema,
   type Board,
   type Command,
@@ -12,14 +13,17 @@ import {
 } from "./domain";
 let socket: WebSocket | undefined;
 let saveTimer: ReturnType<typeof setTimeout>;
-const database = openDB("tactical-lab", 1, {
-  upgrade(db) {
-    db.createObjectStore("plans");
-  },
-});
+let database: ReturnType<typeof openDB> | undefined;
+let loadGeneration = 0;
+function getDatabase() {
+  return (database ??= openDB("tactical-lab", 1, {
+    upgrade(db) {
+      db.createObjectStore("plans");
+    },
+  }));
+}
 type State = {
   board: Board;
-  ready: boolean;
   selected: string | null;
   tool: Tool;
   team: Team;
@@ -37,7 +41,7 @@ type State = {
   run: (c: Command[]) => boolean;
   undo: () => void;
   redo: () => void;
-  load: (b: unknown) => void;
+  load: (b: unknown, options?: { saveDraft?: boolean }) => void;
   join: (code: string) => void;
   leave: () => void;
 };
@@ -51,22 +55,24 @@ function save(board: Board) {
   clearTimeout(saveTimer);
   useBoard.setState({ status: "儲存中…" });
   saveTimer = setTimeout(() => {
-    database
+    const report = (status: string) => {
+      if (useBoard.getState().board === board) useBoard.setState({ status });
+    };
+    getDatabase()
       .then((db) => db.put("plans", board, "draft"))
-      .then(() => useBoard.setState({ status: "已儲存於此瀏覽器" }))
-      .catch(() => useBoard.setState({ status: "本機儲存失敗，請匯出 JSON" }));
+      .then(() => report("草稿已存於此瀏覽器"))
+      .catch(() => report("本機儲存失敗，請匯出 JSON"));
   }, 400);
 }
 export const useBoard = create<State>((set, get) => ({
-  board: createDemo(),
-  ready: false,
+  board: createBlankBoard(),
   selected: null,
   tool: "select",
   team: "attack",
   agentKey: "Omen",
   abilitySlot: "Ability2",
   mode: "2d",
-  status: "載入中",
+  status: "尚未編輯",
   notice: "",
   room: "",
   connected: false,
@@ -121,14 +127,28 @@ export const useBoard = create<State>((set, get) => ({
     set({ board, future: s.future.slice(0, -1), past: [...s.past, inverse] });
     save(board);
   },
-  load(b) {
+  load(b, { saveDraft = true } = {}) {
+    const generation = ++loadGeneration;
+    const reportError = () => {
+      if (generation === loadGeneration)
+        set({ notice: "無法載入地圖或戰術檔案" });
+    };
     try {
       const board = BoardSchema.parse(b);
-      get().leave();
-      set({ board, past: [], future: [], selected: null, mode: "2d" });
-      save(board);
+      const apply = () => {
+        if (generation !== loadGeneration) return;
+        get().leave();
+        set({ board, past: [], future: [], selected: null, mode: "2d" });
+        if (saveDraft) save(board);
+        else set({ status: "尚未編輯" });
+      };
+      const pending = loadMapData(board.mapId);
+      if (pending) {
+        set({ notice: "載入地圖資料中…" });
+        void pending.then(apply, reportError);
+      } else apply();
     } catch {
-      set({ notice: "檔案不符合目前 Ascent 地圖版本或資料格式" });
+      reportError();
     }
   },
   join(input) {
@@ -137,6 +157,7 @@ export const useBoard = create<State>((set, get) => ({
       set({ notice: "請輸入 6 碼數字房號" });
       return;
     }
+    ++loadGeneration;
     socket?.close();
     set({
       room: code,
@@ -149,18 +170,35 @@ export const useBoard = create<State>((set, get) => ({
       `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/collab?room=${code}`,
     );
     socket = ws;
+    let snapshots = Promise.resolve();
     ws.onmessage = (ev) => {
-      if (socket !== ws) return;
-      const m = JSON.parse(ev.data);
-      if (m.type === "snapshot") {
-        const board = BoardSchema.parse(m.board);
-        set({ board, connected: true, peers: m.peers, notice: "" });
-        save(board);
-      }
-      if (m.type === "error") {
-        if (m.board) set({ board: BoardSchema.parse(m.board) });
-        set({ notice: m.message });
-      }
+      snapshots = snapshots
+        .then(async () => {
+          if (socket !== ws) return;
+          const m = JSON.parse(ev.data);
+          if (m.type === "snapshot") {
+            const board = BoardSchema.parse(m.board);
+            const pending = loadMapData(board.mapId);
+            if (pending) await pending;
+            if (socket !== ws || ws.readyState !== WebSocket.OPEN) return;
+            const switchedMap = get().board.mapId !== board.mapId;
+            set({
+              board,
+              connected: true,
+              peers: m.peers,
+              notice: "",
+              ...(switchedMap ? { selected: null, mode: "2d" as const } : {}),
+            });
+            save(board);
+          }
+          if (m.type === "error") {
+            if (m.board) set({ board: BoardSchema.parse(m.board) });
+            set({ notice: m.message });
+          }
+        })
+        .catch(() => {
+          if (socket === ws) set({ notice: "無法載入房間的地圖資料" });
+        });
     };
     ws.onclose = () => {
       if (socket === ws)
@@ -185,38 +223,25 @@ export const useBoard = create<State>((set, get) => ({
     });
   },
 }));
-async function restoreDraft() {
-  let draft: unknown,
-    available = true;
-  try {
-    draft = await (await database).get("plans", "draft");
-  } catch {
-    available = false;
-  }
+export async function readDraft(): Promise<Board | null> {
   try {
     const recovery = localStorage.getItem("tactical-lab-recovery");
-    if (recovery) draft = BoardSchema.parse(JSON.parse(recovery));
+    if (recovery) return BoardSchema.parse(JSON.parse(recovery));
   } catch {
-    /* Ignore invalid recovery data; keep the validated primary draft. */
+    /* Fall back to the IndexedDB draft when the recovery copy is unavailable. */
   }
+  const draft = await (await getDatabase()).get("plans", "draft");
   const parsed = BoardSchema.safeParse(draft);
-  useBoard.setState({
-    ...(parsed.success ? { board: parsed.data } : {}),
-    ready: true,
-    status: available
-      ? "已儲存於此瀏覽器"
-      : "本機資料庫不可用，請匯出 JSON 備份",
-  });
+  return parsed.success ? parsed.data : null;
 }
-void restoreDraft();
 export async function saveNamed() {
   const b = useBoard.getState().board;
   await (
-    await database
+    await getDatabase()
   ).put("plans", { ...b, id: crypto.randomUUID() }, "saved:" + Date.now());
 }
 export async function listSaved(): Promise<Board[]> {
-  const db = await database;
+  const db = await getDatabase();
   const keys = await db.getAllKeys("plans");
   const list = await Promise.all(
     keys

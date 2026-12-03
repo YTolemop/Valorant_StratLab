@@ -93,4 +93,4 @@
 - High Tide 已確認藍色可彎路徑，但完整編輯／完成／搬移流程仍需追加驗證。
 - 未測量遊戲公尺、碰撞、牆體遮蔽、每張地圖差異或動畫時間；不能從截圖像素直接導出精確技能數值。
 
-![清空後單獨放置並移動 Astra Gravity Well](valoplant-observation.jpg)
+![清空後單獨放置並移動 Astra Gravity Well](screenshots/valoplant-observation.jpg)

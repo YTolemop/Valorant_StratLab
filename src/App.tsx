@@ -11,29 +11,46 @@ import {
   X,
   Radio,
 } from "lucide-react";
-import { useBoard, saveNamed, listSaved } from "./store";
-import { abilityStock, createDemo, toWorld, type Board } from "./domain";
+import { useBoard, saveNamed, listSaved, readDraft } from "./store";
+import {
+  abilityStock,
+  createBlankBoard,
+  MAPS,
+  toWorld,
+  type Board,
+} from "./domain";
 import BoardCanvas from "./BoardCanvas";
 import { agentGround } from "./placement";
 import { PlannerSidebar, AgentDock, ArmedHint } from "./AgentControls";
 import { slotKeys, utilityCategory } from "./abilities";
 import PovBoundary from "./PovBoundary";
+import { useLocale, usePreferences, type Language } from "./locale";
 const Viewer3D = lazy(() => import("./Viewer3D"));
 export default function App() {
+  const { language, t } = useLocale();
+  const { callouts, setLanguage, toggleCallouts } = usePreferences();
   const s = useBoard(),
     [modal, setModal] = useState<"room" | "files" | "new" | "clear" | null>(
       null,
     ),
     [roomInput, setRoomInput] = useState(""),
     [saved, setSaved] = useState<Board[]>([]),
+    [draft, setDraft] = useState<Board | null>(null),
     [savingNew, setSavingNew] = useState(false),
     file = useRef<HTMLInputElement>(null),
     trash = useRef<HTMLButtonElement>(null);
+  const planName = (name: string) => (name === "未命名戰術" ? t(name) : name);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = `TACTICAL LAB · ${t("戰術工作室")}`;
+  }, [language]);
   const selected = s.board.objects.find((o) => o.id === s.selected),
     agent = selected?.kind === "agent" ? selected : undefined;
-  const world = agent ? toWorld(agent.u, agent.v) : null;
+  const world = agent ? toWorld(agent.u, agent.v, s.board.mapId) : null;
   const standingGround =
-    agent && world ? agentGround(world.x, world.z, agent.surfaceY) : null;
+    agent && world
+      ? agentGround(world.x, world.z, agent.surfaceY, null, s.board.mapId)
+      : null;
   const validAgent = !!agent && standingGround !== null;
   const remove = () => {
     if (selected && s.run([{ type: "remove", id: selected.id }])) {
@@ -57,14 +74,21 @@ export default function App() {
       .catch(() => s.set({ notice: "儲存失敗，請下載 JSON 備份" }));
   const openFiles = async () => {
     setModal("files");
-    try {
-      setSaved(await listSaved());
-    } catch {
+    const [savedResult, draftResult] = await Promise.allSettled([
+      listSaved(),
+      readDraft(),
+    ]);
+    setSaved(savedResult.status === "fulfilled" ? savedResult.value : []);
+    setDraft(draftResult.status === "fulfilled" ? draftResult.value : null);
+    if (
+      savedResult.status === "rejected" ||
+      draftResult.status === "rejected"
+    ) {
       s.set({ notice: "無法讀取瀏覽器的戰術清單" });
     }
   };
   const newBoard = () => {
-    s.load({ ...createDemo(), name: "未命名戰術", objects: [] });
+    s.load(createBlankBoard(s.board.mapId), { saveDraft: false });
     s.set({ tool: "select", team: "attack" });
     setModal(null);
   };
@@ -134,41 +158,68 @@ export default function App() {
       s.set({ notice: "建立房間失敗，請確認本機服務仍在執行" });
     }
   }
-  if (!s.ready) return <div className="boot">正在開啟戰術工作室…</div>;
   return (
     <div className="app">
       <header className="header">
         <div className="brand">
           <span className="brand-mark">T</span>
-          <div>
-            TACTICAL<span>LAB / 戰術工作室</span>
-          </div>
+          <div>{t("戰術工作室")}</div>
         </div>
         <div className="header-divider" />
-        <div className="map-name">
-          ASCENT <span>義境</span>
-        </div>
+        <label className="map-picker">
+          {t("地圖")}
+          <select
+            value={s.board.mapId}
+            onChange={(e) => {
+              const map = MAPS.find(({ id }) => id === e.target.value);
+              if (map && map.id !== s.board.mapId) {
+                s.load(createBlankBoard(map.id), { saveDraft: false });
+              }
+            }}
+          >
+            {MAPS.map(({ id, label, english }) => (
+              <option key={id} value={id}>
+                {language === "en" && english ? english : t(label)}
+              </option>
+            ))}
+          </select>
+        </label>
         <input
           className="board-title"
-          aria-label="戰術名稱"
-          value={s.board.name}
+          aria-label={t("戰術名稱")}
+          value={planName(s.board.name)}
           onChange={(e) => {
             if (e.target.value.trim())
               s.run([{ type: "rename", name: e.target.value.slice(0, 80) }]);
           }}
         />
         <div className="header-actions">
+          <select
+            className="language-picker"
+            aria-label={t("語言")}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+          >
+            <option value="zh-TW" lang="zh-TW">
+              繁中
+            </option>
+            <option value="en" lang="en">
+              English
+            </option>
+          </select>
           <button className="new-plan-button" onClick={() => setModal("new")}>
             <Plus size={16} />
-            新增空白戰術
+            {t("新增空白戰術")}
           </button>
           <button onClick={openFiles}>
             <FolderOpen size={16} />
-            戰術檔案
+            {t("戰術檔案")}
           </button>
           <button className="room-button" onClick={() => setModal("room")}>
             <Radio size={16} />
-            {s.room ? `${s.room} · ${s.peers} 人` : "房號共編"}
+            {s.room
+              ? `${s.room} · ${t("{count} 人", { count: s.peers })}`
+              : t("房號共編")}
             {s.room && <i className={s.connected ? "online" : "offline"} />}
           </button>
         </div>
@@ -186,7 +237,7 @@ export default function App() {
                 className={s.mode === "2d" ? "active" : ""}
                 onClick={() => s.set({ mode: "2d" })}
               >
-                2D 戰術布置
+                {t("2D 戰術布置")}
               </button>
               <button
                 disabled={!validAgent}
@@ -194,20 +245,29 @@ export default function App() {
                 onClick={() => s.set({ mode: "3d" })}
               >
                 <Eye size={15} />
-                3D 人物 POV
+                {t("3D 人物 POV")}
               </button>
             </div>
             <div className="toolbar-actions">
+              {s.mode === "2d" && (
+                <button
+                  className="callout-toggle"
+                  aria-pressed={callouts}
+                  onClick={toggleCallouts}
+                >
+                  {t("點位名稱")}
+                </button>
+              )}
               <button
-                title={s.room ? "共編時暫不提供復原" : "復原 Ctrl+Z"}
-                aria-label="復原"
+                title={s.room ? t("共編時暫不提供復原") : t("復原 Ctrl+Z")}
+                aria-label={t("復原")}
                 disabled={!s.past.length || !!s.room}
                 onClick={s.undo}
               >
                 <Undo2 size={17} />
               </button>
               <button
-                aria-label="重做"
+                aria-label={t("重做")}
                 disabled={!s.future.length || !!s.room}
                 onClick={s.redo}
               >
@@ -224,14 +284,20 @@ export default function App() {
               className="board-layer"
               style={{ display: s.mode === "3d" && agent ? "none" : "flex" }}
             >
-              <BoardCanvas trash={trash} />
+              <BoardCanvas key={s.board.mapId} trash={trash} />
               <ArmedHint />
             </div>
             {s.mode === "2d" && <AgentDock />}
             {s.mode === "3d" && agent && (
-              <PovBoundary>
-                <Suspense fallback={<div className="boot">準備 POV…</div>}>
-                  <Viewer3D agent={agent} board={s.board} />
+              <PovBoundary
+                fallbackText={t(
+                  "此裝置無法開啟 3D，請使用上方「2D 戰術布置」繼續編輯。",
+                )}
+              >
+                <Suspense
+                  fallback={<div className="boot">{t("準備 POV…")}</div>}
+                >
+                  <Viewer3D key={`${s.board.mapId}:${agent.id}`} agent={agent} board={s.board} />
                 </Suspense>
               </PovBoundary>
             )}
@@ -239,23 +305,26 @@ export default function App() {
           <footer>
             <span>
               <i className="live-dot" />
-              {s.status}
+              {t(s.status)}
             </span>
             <span>
-              {s.board.objects.length} 個物件 <b>·</b>{" "}
+              {t("{count} 個物件", { count: s.board.objects.length })} <b>·</b>{" "}
               {s.room
                 ? s.connected
-                  ? "共編連線中"
-                  : "共編已離線"
-                : "私人本機戰術"}
+                  ? t("共編連線中")
+                  : t("共編已離線")
+                : t("私人本機戰術")}
             </span>
           </footer>
         </main>
       </div>
       {s.notice && (
         <div className="toast" role="status">
-          {s.notice}
-          <button aria-label="關閉提示" onClick={() => s.set({ notice: "" })}>
+          {t(s.notice)}
+          <button
+            aria-label={t("關閉提示")}
+            onClick={() => s.set({ notice: "" })}
+          >
             <X size={16} />
           </button>
         </div>
@@ -283,7 +352,7 @@ export default function App() {
           <section className="modal" role="dialog" aria-modal="true">
             <button
               className="close"
-              aria-label="關閉視窗"
+              aria-label={t("關閉視窗")}
               disabled={savingNew}
               onClick={() => setModal(null)}
             >
@@ -291,17 +360,18 @@ export default function App() {
             </button>
             {modal === "room" ? (
               <>
-                <span className="eyebrow">PLAN TOGETHER</span>
-                <h2>一起布置同一套戰術</h2>
+                <h2>{t("一起布置同一套戰術")}</h2>
                 <p>
-                  持有房號的人都能編輯。每人的 3D
-                  環視獨立操作，人物位置與道具則即時同步。
+                  {t(
+                    "持有房號的人都能編輯。每人的 3D 環視獨立操作，人物位置與道具則即時同步。",
+                  )}
                 </p>
                 {s.room ? (
                   <div className="room-current">
                     <strong>{s.room}</strong>
                     <span>
-                      {s.connected ? "已連線" : "已離線"} · {s.peers} 人
+                      {s.connected ? t("已連線") : t("已離線")} ·{" "}
+                      {t("{count} 人", { count: s.peers })}
                     </span>
                     <button
                       onClick={() => {
@@ -309,7 +379,7 @@ export default function App() {
                         setModal(null);
                       }}
                     >
-                      重新加入
+                      {t("重新加入")}
                     </button>
                     <button
                       onClick={() => {
@@ -317,19 +387,19 @@ export default function App() {
                         setModal(null);
                       }}
                     >
-                      離開並保留本機副本
+                      {t("離開並保留本機副本")}
                     </button>
                   </div>
                 ) : (
                   <button className="primary" onClick={createRoom}>
-                    用目前戰術建立房間
+                    {t("用目前戰術建立房間")}
                   </button>
                 )}
-                <div className="or">或加入現有房間</div>
+                <div className="or">{t("或加入現有房間")}</div>
                 <div className="join-row">
                   <input
-                    placeholder="6 碼房號"
-                    aria-label="房號"
+                    placeholder={t("6 碼房號")}
+                    aria-label={t("房號")}
                     inputMode="numeric"
                     value={roomInput}
                     maxLength={6}
@@ -352,43 +422,49 @@ export default function App() {
                       setModal(null);
                     }}
                   >
-                    加入
+                    {t("加入")}
                   </button>
                 </div>
                 <p className="muted">
-                  目前由這台電腦提供共編服務。同一網路的夥伴需連到本機區網位址；尚未部署至公開網路。
+                  {t(
+                    "目前由這台電腦提供共編服務。同一網路的夥伴需連到本機區網位址；尚未部署至公開網路。",
+                  )}
                 </p>
               </>
             ) : modal === "new" ? (
               <>
-                <h2>新增空白戰術</h2>
-                <p>要先另存目前的戰術嗎？目前畫面會切換到新的空白戰術。</p>
+                <h2>{t("新增空白戰術")}</h2>
+                <p>
+                  {t("要先另存目前的戰術嗎？目前畫面會切換到新的空白戰術。")}
+                </p>
                 <div className="dialog-actions">
                   <button disabled={savingNew} onClick={() => setModal(null)}>
-                    取消
+                    {t("取消")}
                   </button>
                   <button disabled={savingNew} onClick={newBoard}>
-                    直接新增
+                    {t("直接新增")}
                   </button>
                   <button
                     className="primary"
                     disabled={savingNew}
                     onClick={saveAndNew}
                   >
-                    {savingNew ? "儲存中…" : "儲存後新增"}
+                    {savingNew ? t("儲存中…") : t("儲存後新增")}
                   </button>
                 </div>
               </>
             ) : modal === "clear" ? (
               <>
-                <h2>清除地圖物件</h2>
+                <h2>{t("清除地圖物件")}</h2>
                 <p>
                   {s.room
-                    ? "這會清除房間內雙方的所有地圖物件。"
-                    : "這會清除雙方的角色、技能、路線、畫筆和註記，可用復原取回。"}
+                    ? t("這會清除房間內雙方的所有地圖物件。")
+                    : t(
+                        "這會清除雙方的角色、技能、路線、畫筆和註記，可用復原取回。",
+                      )}
                 </p>
                 <div className="dialog-actions">
-                  <button onClick={() => setModal(null)}>取消</button>
+                  <button onClick={() => setModal(null)}>{t("取消")}</button>
                   <button
                     className="danger"
                     onClick={() => {
@@ -397,32 +473,47 @@ export default function App() {
                       setModal(null);
                     }}
                   >
-                    清除全部
+                    {t("清除全部")}
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <h2>戰術檔案</h2>
+                <h2>{t("戰術檔案")}</h2>
                 <p>
-                  另存會把一份戰術留在這個瀏覽器。JSON
-                  檔案可備份、分享或在另一台電腦開啟。
+                  {t(
+                    "編輯會自動更新最近草稿。另存會保留獨立版本，下載 JSON 可備份或在其他裝置開啟。",
+                  )}
                 </p>
                 <div className="file-actions">
                   <button
                     className="primary"
                     onClick={() => void saveToBrowser().then(openFiles)}
                   >
-                    <Save size={17} /> 另存到瀏覽器
+                    <Save size={17} /> {t("另存到瀏覽器")}
                   </button>
                   <button onClick={() => file.current?.click()}>
-                    <Upload size={17} /> 匯入 JSON
+                    <Upload size={17} /> {t("匯入 JSON")}
                   </button>
                   <button onClick={exportFile}>
-                    <Download size={17} /> 下載 JSON
+                    <Download size={17} /> {t("下載 JSON")}
                   </button>
                 </div>
-                <h3>已另存的戰術</h3>
+                {draft && (
+                  <button
+                    className="saved-row"
+                    onClick={() => {
+                      s.load(draft);
+                      setModal(null);
+                    }}
+                  >
+                    <FolderOpen size={18} />
+                    <span>
+                      {t("繼續最近草稿")} · {planName(draft.name)}
+                    </span>
+                  </button>
+                )}
+                <h3>{t("已另存的戰術")}</h3>
                 {saved.length ? (
                   saved.map((b, i) => (
                     <button
@@ -434,12 +525,14 @@ export default function App() {
                       }}
                     >
                       <FolderOpen size={18} />
-                      <span>{b.name}</span>
-                      <small>{b.objects.length} 個物件</small>
+                      <span>{planName(b.name)}</span>
+                      <span className="saved-count">
+                        {t("{count} 個物件", { count: b.objects.length })}
+                      </span>
                     </button>
                   ))
                 ) : (
-                  <div className="empty-selection">尚無另存的戰術。</div>
+                  <div className="empty-selection">{t("尚無另存的戰術。")}</div>
                 )}
               </>
             )}

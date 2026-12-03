@@ -11,8 +11,9 @@ import {
 } from "react-konva";
 import { useEffect, useMemo, useState } from "react";
 import { abilityDefinition } from "./abilities";
-import { clamp, type Ability } from "./domain";
+import { clamp, mapMeters, type Ability } from "./domain";
 import { useBoard } from "./store";
+import { mapDefinition } from "./maps";
 import { abilityTexture } from "./ability-textures";
 import { viewHeading } from "./board-coordinates";
 import {
@@ -51,12 +52,14 @@ export default function AbilityGlyph({
     () => (d.texture ? abilityTexture(d.texture, d.color) : undefined),
     [d.texture, d.color],
   );
-  const r = o.radius * 7,
-    l = o.length * 7,
-    w = o.width * 7,
+  const mapId = useBoard((s) => s.board.mapId);
+  const units = mapMeters(1, mapId) * 1000;
+  const r = o.radius * units,
+    l = o.length * units,
+    w = o.width * units,
     color = d.color;
   const top = d.forward ? -l : -l / 2,
-    distance = directionDistance(d, o.length);
+    distance = directionDistance(d, o.length, units);
   const patch = (fields: Record<string, unknown>) =>
     run([{ type: "patch", id: o.id, fields }]);
   const stop = (e: any) => {
@@ -72,10 +75,16 @@ export default function AbilityGlyph({
   const isRound = ["smoke", "texture", "field", "polygon"].includes(d.style);
   return (
     <>
-      <Group rotation={viewHeading(o.heading, flipped)}>
+      <Group
+        rotation={viewHeading(
+          o.heading,
+          flipped,
+          mapDefinition(mapId).clockwiseTurns,
+        )}
+      >
         {d.outerRadius && (
           <Circle
-            radius={d.outerRadius * 7}
+            radius={d.outerRadius * units}
             stroke="#b0bdcf"
             strokeWidth={1.3}
             opacity={0.45}
@@ -84,7 +93,7 @@ export default function AbilityGlyph({
         )}
         {d.innerRadius && (
           <Circle
-            radius={d.innerRadius * 7}
+            radius={d.innerRadius * units}
             stroke="#ee8c9b"
             fill="#d56d8522"
             strokeWidth={1.5}
@@ -276,7 +285,7 @@ export default function AbilityGlyph({
             onDragEnd={(e) => {
               stop(e);
               const p = e.target.position();
-              patch({ length: resizedLength(d, p.x, p.y + 18 / scale) });
+              patch({ length: resizedLength(d, p.x, p.y + 18 / scale, units) });
               e.target.position({ x: 0, y: -distance - 18 / scale });
             }}
           />
@@ -294,8 +303,9 @@ export default function AbilityGlyph({
               const p = e.target.position();
               patch({
                 radius:
-                  Math.round(clamp(Math.hypot(p.x, p.y) / 7, 0.05, 30) * 100) /
-                  100,
+                  Math.round(
+                    clamp(Math.hypot(p.x, p.y) / units, 0.05, 30) * 100,
+                  ) / 100,
               });
               e.target.position({ x: r, y: 0 });
             }}

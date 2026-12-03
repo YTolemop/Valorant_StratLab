@@ -1,0 +1,29 @@
+{
+  "abyss": {
+    "Skybox_0_Infinity_M0_MI|Skybox_0_M0_Infinity_DF": 1
+  },
+  "bind": {
+    "Skybox_1_M0_MI|Skybox_1_M0_DF": 1
+  },
+  "breeze": {
+    "Skybox_0_M0_MI|Skybox_0_M0_DF_16": 1
+  },
+  "corrode": {
+    "Skybox_0_M0_MI_2|Skybox_0_M0_Rook_DF": 0.8
+  },
+  "fracture": {
+    "Skybox_Canyon_MI|Skybox_0_M0_Canyon_DF": 1
+  },
+  "lotus": {
+    "Skybox_0_M0_JamSkybox_MI|Skybox_0_M0_JamSkybox_DF": 1
+  },
+  "split": {
+    "Skybox_0_M0_MI|Skybox_0_M0_DF": 1
+  },
+  "summit": {
+    "Skybox_0_M0_PlumSky_MI|Skybox_0_M0_PlumSky_DF": 1
+  },
+  "sunset": {
+    "Skybox_Juliett_M0_MI|Skybox_0_M0_Juliett_Stormy_DF": 1
+  }
+}

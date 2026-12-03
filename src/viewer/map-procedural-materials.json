@@ -1,0 +1,94 @@
+{
+  "abyss": {
+    "M_Flat_CapsuleGlow": null,
+    "M_Infinity_Water_Pools": {
+      "color": [
+        0.1812066,
+        0.19028482,
+        0.20833333
+      ],
+      "opacity": 0.9
+    },
+    "M_Infinity_Water_PoolsMainWaterfall": {
+      "color": [
+        0.1812066,
+        0.19028482,
+        0.20833333
+      ],
+      "opacity": 0.9
+    }
+  },
+  "breeze": {
+    "M_Flat_CapsuleGlow": null,
+    "M_Foxtrot_Caustics_Pitwall": null,
+    "M_Foxtrot_Caustics_Pyramids": null,
+    "M_Foxtrot_Water_Pyramid": {
+      "color": [
+        0.163031,
+        0.333,
+        0.304672
+      ],
+      "opacity": 0.4
+    }
+  },
+  "corrode": {
+    "M_Flat_CapsuleGlow": null
+  },
+  "icebox": {
+    "M_Flat_CapsuleGlow": null
+  },
+  "lotus": {
+    "M_Jam_SpriteStack_DustMotes": null,
+    "M_Jam_Water_BSiteFountain_Caustics": null,
+    "M_Jam_Water_CBConnector_LightOverlay": null,
+    "M_Jam_Water_Canal_Stream_Shadow": null,
+    "M_Jam_Water_Csite_BackWall_Caustics_Update": null,
+    "M_Jam_Water_DefVista_ShadowOverlay": null,
+    "M_Jam_Water_ElephantFountain_Caustics": null
+  },
+  "pearl": {
+    "M_Flat_CapsuleGlow": null,
+    "M_Foxtrot_Dustmotes_Cylinder_Inst": null,
+    "M_Pitt_Caustics_Box": null,
+    "M_Pitt_Dome_Glass": {
+      "color": [
+        0.05358,
+        0.292954,
+        0.38
+      ],
+      "extinctionPerMeter": 0.006
+    }
+  },
+  "summit": {
+    "M_Flat_CapsuleGlow": null,
+    "M_Flat_CapsuleGlow_SingleSided": null,
+    "M_Plummet_AtkSpawn_Pond_WaterSurface": {
+      "color": [
+        0.0,
+        0.0525,
+        0.07
+      ],
+      "opacity": 0.65
+    },
+    "M_Plummet_Medbay_Water_Surface": {
+      "color": [
+        0.04,
+        0.16,
+        0.2
+      ],
+      "opacity": 0.2
+    },
+    "M_Plummet_Water_BSite_ContainerSurface": {
+      "color": [
+        0.0,
+        0.2,
+        0.183333
+      ],
+      "opacity": 0.7
+    }
+  },
+  "sunset": {
+    "M_Flat_CapsuleGlow": null,
+    "M_Juliett_Water_Caustics": null
+  }
+}

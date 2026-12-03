@@ -2,7 +2,8 @@ node_modules/
 dist/
 data/
 *.log
-public/maps/ascent/
+public/maps/
+public/map-materials/
 public/agents/
 public/abilities/
 public/models/
