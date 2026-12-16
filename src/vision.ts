@@ -10,6 +10,7 @@ export type VisibilityGrid = {
   y0: number;
   stepY: number;
   slices: string[];
+  movementSlices?: Record<string, string>;
 };
 const visibilityByMap = new Map([[ASCENT.id, ascentVision as VisibilityGrid]]);
 const slices = new Map<string, Uint8Array>();
@@ -25,6 +26,7 @@ function blockersAt(
   eyeY: number,
   mapId: string,
   grid: NonNullable<ReturnType<typeof getPlacement>>,
+  movement = false,
 ) {
   const visibility = visibilityByMap.get(mapId);
   if (!visibility) return;
@@ -35,7 +37,8 @@ function blockersAt(
       Math.round((eyeY - visibility.y0) / visibility.stepY),
     ),
   );
-  const key = `${mapId}:${band}`;
+  const collision = movement ? visibility.movementSlices?.[band] : undefined;
+  const key = `${mapId}:${band}${collision === undefined ? "" : ":movement"}`;
   let blockers = slices.get(key);
   if (blockers) {
     slices.delete(key);
@@ -44,7 +47,7 @@ function blockersAt(
   }
 
   blockers = new Uint8Array(grid.width * grid.depth);
-  const bytes = atob(visibility.slices[band]);
+  const bytes = atob(collision ?? visibility.slices[band]);
   let index = 0;
   let delta = 0;
   let shift = 0;
@@ -90,7 +93,7 @@ export function movementHitsWall(
   );
   const radius = 0.31 / grid.step;
   for (let band = first; band <= last; band++) {
-    const blockers = blockersAt(vision.y0 + band * vision.stepY, mapId, grid)!;
+    const blockers = blockersAt(vision.y0 + band * vision.stepY, mapId, grid, true)!;
     for (let dz = -1; dz <= 1; dz++) {
       for (let dx = -1; dx <= 1; dx++) {
         if (

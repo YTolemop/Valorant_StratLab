@@ -148,12 +148,13 @@ function loadModel(mapId: string, progress: (...message: Progress) => void) {
             progress("準備材質 {count} / {total}", { count: n, total: t }),
         },
       );
-      // These normal-overlay brick-edge cards lack the source engine's decal blending.
-      // Hide the overlay only; the structural wall mesh remains intact.
+      // The two interactive Ascent doors are open in the tactical view.
+      // Brick-edge cards also need to be hidden because their decal blending is unavailable.
       g.scene.traverse((o: any) => {
         if (!o.isMesh) return;
         const materials = Array.isArray(o.material) ? o.material : [o.material];
         if (
+          /^Map_0000[01]_DoorPiece1/.test(o.name) ||
           materials.every((m: any) =>
             /^Floater_11_M0_BrickEdges_MI(?:\.\d+)?$/.test(m.name),
           )

@@ -61,7 +61,7 @@ def visual_entries():
     return entries
 
 
-def build_tree(entries, bounds, *, visibility=False, volumes=False):
+def build_tree(entries, bounds, *, visibility=False, volumes=False, ignored_materials=(), classify_face=None):
     vertices, faces, floors = [], [], []
     x0, x1, z0, z1, low, high = bounds
     for obj, transform, names in entries:
@@ -75,10 +75,17 @@ def build_tree(entries, bounds, *, visibility=False, volumes=False):
         polygons = []
         for p in obj.data.polygons:
             material = names[p.material_index] if p.material_index < len(names) else ""
-            if not volumes and (surface.decorative(material)
-                                or (visibility and surface.GLASS.search(material))):
-                continue
-            polygons.append((p, material))
+            if classify_face is not None:
+                tag = classify_face(obj, material)
+                if tag is None:
+                    continue
+            else:
+                if not volumes and (surface.decorative(material)
+                                    or (ignored_materials and re.sub(r"\.\d+$", "", material) in ignored_materials)
+                                    or (visibility and surface.GLASS.search(material))):
+                    continue
+                tag = not surface.UNSUITABLE_SUPPORT.search(material)
+            polygons.append((p, tag))
         if not polygons:
             continue
         flip = transform.determinant() < 0
@@ -86,14 +93,15 @@ def build_tree(entries, bounds, *, visibility=False, volumes=False):
         for v in obj.data.vertices:
             point = transform @ v.co
             vertices.append((point.x, point.z, -point.y))
-        for polygon, material in polygons:
+        for polygon, tag in polygons:
             indices = reversed(polygon.vertices) if flip else polygon.vertices
             faces.append(tuple(offset + vertex for vertex in indices))
-            floors.append(not surface.UNSUITABLE_SUPPORT.search(material))
+            floors.append(tag)
     return (BVHTree.FromPolygons(vertices, faces, epsilon=.00001), floors) if faces else (None, [])
 
 
-def placement(entries, source, reference, native):
+def placement(entries, source, reference, native, *, include_vision=True, ignored_materials=()):
+    """Sample a map; the standing-only audit disposes of its Blender scene."""
     M = 100
     mx, mz = (M * reference[k] for k in ("xMultiplier", "yMultiplier"))
     ox, oz = (reference[k] for k in ("xScalarToAdd", "yScalarToAdd"))
@@ -121,7 +129,7 @@ def placement(entries, source, reference, native):
                 volumes[key].append((obj, obj.matrix_world.copy(), names))
     blocked, _ = build_tree(volumes["unwalkable"], bounds, volumes=True)
     # Use the same exported render surface to determine the player's visible foot height.
-    tree, flags = build_tree(entries, bounds)
+    tree, flags = build_tree(entries, bounds, ignored_materials=ignored_materials)
     if tree is None:
         raise RuntimeError(f"No render geometry: {native}")
     image = bpy.data.images.load(str(source / "minimap.png"))
@@ -153,8 +161,11 @@ def placement(entries, source, reference, native):
                 cells[str(iz*width+ix)] = sorted(values)
     assert cells, native
     print("STANDING", native, len(cells), flush=True)
+    grid = dict(version=2, step=STEP, x0=x0, z0=z0, width=width, depth=depth, cells=cells)
+    if not include_vision:
+        return grid, None
     del tree, flags
-    blocker, _ = build_tree(entries, bounds, visibility=True)
+    blocker, _ = build_tree(entries, bounds, visibility=True, ignored_materials=ignored_materials)
     surface.WIDTH, surface.DEPTH = width, depth
     surface.X0, surface.Z0, surface.X_END, surface.Z_END = x0, z0, x1, z1
     surface.VIS_Y0 = low
@@ -163,7 +174,7 @@ def placement(entries, source, reference, native):
     for obj in set(bpy.data.objects) - before:
         bpy.data.objects.remove(obj, do_unlink=True)
     bpy.context.view_layer.update()
-    return dict(version=2, step=STEP, x0=x0, z0=z0, width=width, depth=depth, cells=cells), vision
+    return grid, vision
 
 
 def export(entries, target):

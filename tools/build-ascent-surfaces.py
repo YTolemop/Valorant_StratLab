@@ -22,7 +22,7 @@ RADIUS, HEIGHT, STEP_UP = 0.31, 2.0, 0.43
 VIS_Y0, VIS_STEP, VIS_COUNT = -3, 0.25, 73
 DECORATION = re.compile(
     r"Floater|Decal|Vista|Cloud|Horizon|Terracotta|RoofTile|RoofVents|"
-    r"Foliage|Leaves|OmenFunLand|Rift_Bombsite|Mat_bomb", re.I
+    r"Foliage|Leaves|Plant_1_M[01]_MossOvergro|OmenFunLand|Rift_Bombsite|Mat_bomb", re.I
 )
 GLASS = re.compile(r"glass|windowpane", re.I)
 UNSUITABLE_SUPPORT = re.compile(r"WallSconce|SolarPanel|ClothWrap|Banner|Awning", re.I)
@@ -37,7 +37,8 @@ def decorative(material):
         "grass" in material.lower()
         and not re.search(
             "Floor|Ground|Terrain|Dirtblend|DirtGrassBlend_MI|"
-            "RoughStoneTilesGrassBlend_MI|SquareTilesGrass_MI|"
+            "RoughStoneTilesGrassBlend(?:ST)?_MI|LooseRoundStoneGrassBlend(?:Light)?_MI|Stone_M2_(?:Dark)?Grass_MI|StoneBrickGrassBlend_MI|LargeBricksGrass_MI|PouredLargeSlabGrass_MI|StoneGrassBlend_MI|GravelGrass(?:Sat|SoftJAM|Softdark)_MI|CleanSlattedOffsetGrass_MI|GrassMossBlendB_MI|(?:Square|ArcSmall)TilesGrass_MI|"
+            "HerringBone(?:Broken)?Grass(?:_M1)?_MI|"
             "GravelGrass_MI|GrassMossBlend_MI", material, re.I
         )
     ))

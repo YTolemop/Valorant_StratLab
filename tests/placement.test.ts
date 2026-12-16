@@ -3,6 +3,7 @@ import {
   agentFloors,
   agentGround,
   correctPlacementGrid,
+  registerPlacement,
 } from "../src/placement";
 import { applyCommands, createDemo, toMap, type Agent } from "../src/domain";
 import callouts from "../src/ascent-callouts.json";
@@ -186,4 +187,21 @@ it("finds standing ground around every Ascent callout at the area's intended ele
       callout.en,
     ).toBe(true);
   }
+});
+
+it("keeps a lower landing when interpolation overlaps the roof above it", () => {
+  const mapId = "lower-landing-fixture";
+  registerPlacement(mapId, {
+    version: 2,
+    step: 0.25,
+    x0: 0,
+    z0: 0,
+    width: 2,
+    depth: 2,
+    cells: { 0: [1109], 1: [1109], 2: [1109], 3: [1090, 1115] },
+    roofCells: { 3: [1115] },
+  });
+  expect(agentFloors(0.13, 0.13, mapId)).toEqual([10.9]);
+  expect(agentGround(0.13, 0.13, 11.15, null, mapId)).toBeNull();
+  expect(agentFloors(0, 0, mapId)).toEqual([11.09]);
 });

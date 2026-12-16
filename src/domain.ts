@@ -27,10 +27,7 @@ export function toMap(x: number, z: number, mapId?: string) {
     v: x * map.zMultiplier + map.zOffset,
   };
 }
-export const normalizeHeading = (h: number) => ((h % 360) + 360) % 360;
-export const headingToYaw = (h: number) => -Math.PI / 2 - (h * Math.PI) / 180;
-export const yawToHeading = (y: number) =>
-  normalizeHeading(((-y - Math.PI / 2) * 180) / Math.PI);
+export { headingToYaw, normalizeHeading, yawToHeading } from "./board-coordinates";
 export const clamp = (n: number, min = 0, max = 1) =>
   Math.max(min, Math.min(max, n));
 export const mapMeters = (meters: number, mapId?: string) =>

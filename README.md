@@ -46,7 +46,7 @@ Hush 轉換工具為 `tools/convert-hush.py`，使用現有 Blender 執行。來
 
 # 桌面主要專案（歷史紀錄）
 
-目前主要資料夾：`C:\Users\user\Desktop\VALORANT戰術工作室`。2026-10-28 起在此修改，Documents/Codex 原資料夾保留為舊版備份。
+目前主要資料夾：`C:\Users\user\Desktop\Valorant StratLab`。2026-10-28 起在此修改，Documents/Codex 原資料夾保留為舊版備份。
 
 - **啟動戰術工作室.cmd**：啟動已建置版本。
 - **開發模式.cmd**：啟動即時預覽，修改 `src/` 後自動更新；同一時間只開一個模式，避免占用相同連接埠。
@@ -206,3 +206,6 @@ pnpm test:rooms   # 真實 WebSocket 整合測試，使用 8781
 
 18 項自動測試通過，包含箱頂煙霧、細小裝飾排除、角色斜坡高度、牆內新增／移動拒絕、無效操作不改原資料、出生點方向、座標往返、技能排除及舊格式相容。房號整合測試也已驗證伺服器拒絕牆內位置且不推進房間版本。瀏覽器實際拖曳蘇法進牆，畫面顯示「這裡無法站立，已保留原本位置」並退回。
 
+
+## 2026-12-13 地圖修復
+程式碼已含修正。既有本機地圖請解壓 [修復包](docs/StratLab-map-repair.zip)，先以 python apply-stratlab-map-repair.py 專案路徑 --check 核對版本，通過後移除 --check 執行。地圖資產不隨 Git 發布。詳見[驗收說明](docs/stratlab-map-repair.md)。

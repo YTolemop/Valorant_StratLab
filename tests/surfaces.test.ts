@@ -27,13 +27,15 @@ it("does not invent a floor outside the model", () => {
   expect(defaultSurface(surfacesAt(scene, p.u, p.v))).toBeNull();
 });
 
-it("uses grass-blended paving as ground and ignores grass cards and targeting helpers above it", () => {
+it("uses grass-blended paving as ground and ignores vegetation and targeting helpers", () => {
   const scene = new THREE.Group();
   for (const [name, height] of [
     ["Dirt_M1_GravelSmallGrass_MI", 0.8],
     ["Stone_Old_FloorGrass_M0_MI.009", 1],
     ["Grass_M0_Cards_MI.037", 1.2],
     ["OmenFunLand_Ascent_Inst", 1.3],
+    ["Plant_1_M1_MossOvergrowth_MI.040", 1.4],
+    ["Plant_1_M0_MossOvergrown_MI.004", 1.5],
   ] as const) {
     const material = new THREE.MeshBasicMaterial();
     material.name = name;
@@ -49,7 +51,7 @@ it("uses grass-blended paving as ground and ignores grass cards and targeting he
   expect(surfacesAt(scene, point.u, point.v)).toEqual([1]);
 });
 
-it("recognizes grass-blended paving in Haven, Lotus and Fracture", () => {
+it("recognizes grass-blended paving including Ascent's arched brick tiles", () => {
   const scene = new THREE.Group();
   const names = [
     "Stone_M1_RoughStoneTilesGrassBlend_MI.002",
@@ -57,6 +59,11 @@ it("recognizes grass-blended paving in Haven, Lotus and Fracture", () => {
     "Stone_M1_SquareTilesGrass_MI",
     "Blendable_M3_GravelGrass_MI.025",
     "Concrete_M7_GrassMossBlend_MI.005",
+    "Brick_M13_ArcSmallTilesGrass_MI.001",
+    "Stone_M1_RoughStoneTilesGrassBlendST_MI",
+    "Stone_M2_DarkGrass_MI.001",
+    "Stone_M0_LooseRoundStoneGrassBlend_MI",
+    "Blendable_M3_GravelGrassSoftJAM_MI",
   ];
   for (const [index, name] of names.entries()) {
     const mesh = new THREE.Mesh(
@@ -68,5 +75,5 @@ it("recognizes grass-blended paving in Haven, Lotus and Fracture", () => {
   }
   scene.updateMatrixWorld(true);
   const point = toMap(0, 0);
-  expect(surfacesAt(scene, point.u, point.v)).toEqual([1, 2, 3, 4, 5]);
+  expect(surfacesAt(scene, point.u, point.v)).toEqual(names.map((_, i) => i + 1));
 });

@@ -28,3 +28,8 @@ export function boardPoint(x: number, y: number, flipped = false, turns = 1) {
 export const viewHeading = (heading: number, flipped = false, turns = 1) =>
   heading + boardRotation(turns, flipped) * 90;
 export const HORIZONTAL_FOV = 103;
+
+export const normalizeHeading = (h: number) => ((h % 360) + 360) % 360;
+export const headingToYaw = (h: number) => -Math.PI / 2 - (h * Math.PI) / 180;
+export const yawToHeading = (y: number) =>
+  normalizeHeading(((-y - Math.PI / 2) * 180) / Math.PI);

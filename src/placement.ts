@@ -1,7 +1,18 @@
+import ascentProps from "./ascent-prop-solids.json";
 import ascentGrid from "./ascent-surfaces.json";
 import { ASCENT, mapDefinition } from "./maps";
 import callouts from "./ascent-callouts.json";
 import verifiedCorrections from "./map-standing-corrections.json";
+
+type PlacementSolid = {
+  minX: number; minY: number; minZ: number;
+  maxX: number; maxY: number; maxZ: number;
+  // Rotate the XZ footprint about the centre of these bounds.
+  yaw?: number;
+  // An open crate rim can catch the capsule without being a placement point.
+  centeredTop?: boolean;
+  walkableTop?: boolean;
+};
 
 export type PlacementGrid = {
   version: number;
@@ -11,6 +22,20 @@ export type PlacementGrid = {
   width: number;
   depth: number;
   cells: Record<string, number[]>;
+  roofCells?: Record<string, number[]>;
+  excludedCrouch?: Record<string, number[]>;
+  obstacleTops?: Record<string, number[]>;
+  contact?: {
+    step: number;
+    x0: number;
+    z0: number;
+    width: number;
+    depth: number;
+    cells: Record<string, number[]>;
+    footprintRadius?: number;
+    solids?: PlacementSolid[];
+    ramps?: { minX: number; maxX: number; minZ: number; maxZ: number; yAtMinZ: number; yAtMaxZ: number }[];
+  };
 };
 type StandingCorrection = {
   x: number;
@@ -25,12 +50,31 @@ const corrections: Record<
   { revision: string; cells: StandingCorrection[] }
 > = verifiedCorrections;
 
+const matchesSurface = (heights: number[] | undefined, cm: number) =>
+  heights?.some((height) => Math.abs(height - cm) <= 12) ?? false;
+
+export function placementColumnAt(
+  grid: Pick<PlacementGrid, "x0" | "z0" | "step" | "width" | "depth"> | undefined,
+  x: number,
+  z: number,
+) {
+  if (!grid) return -1;
+  const ix = Math.round((x - grid.x0) / grid.step);
+  const iz = Math.round((z - grid.z0) / grid.step);
+  return ix >= 0 && iz >= 0 && ix < grid.width && iz < grid.depth
+    ? iz * grid.width + ix
+    : -1;
+}
+
 export function correctPlacementGrid(mapId: string, grid: PlacementGrid) {
   const updates = corrections[mapId];
-  if (!updates || updates.revision !== mapDefinition(mapId).revision)
-    return grid;
+  const edits =
+    updates && updates.revision === mapDefinition(mapId).revision
+      ? updates.cells
+      : [];
+  if (!edits.length && !grid.roofCells) return grid;
   const cells = { ...grid.cells };
-  for (const { x, z, unsupportedCm, supportedCm, addSupportedCm } of updates.cells) {
+  for (const { x, z, unsupportedCm, supportedCm, addSupportedCm } of edits) {
     const fx = (x - grid.x0) / grid.step;
     const fz = (z - grid.z0) / grid.step;
     const ix = Math.round(fx);
@@ -60,13 +104,121 @@ export function correctPlacementGrid(mapId: string, grid: PlacementGrid) {
         cells[key] = [...heights, addSupportedCm].sort((a, b) => a - b);
     }
   }
+  for (const [key, roofs] of Object.entries(grid.roofCells ?? {})) {
+    const existing = cells[key];
+    if (!existing) continue;
+    const floors = existing.filter((height) => !matchesSurface(roofs, height));
+    if (floors.length) cells[key] = floors;
+    else delete cells[key];
+  }
   return { ...grid, cells };
 }
 
 const grids = new Map<string, PlacementGrid>([
-  [ASCENT.id, correctPlacementGrid(ASCENT.id, ascentGrid)],
+  [ASCENT.id, correctPlacementGrid(ASCENT.id, {
+    ...ascentGrid,
+    contact: {
+      ...ascentGrid.contact,
+      solids: [...ascentGrid.contact.solids, ...ascentProps],
+    },
+  })],
 ]);
 export const getPlacement = (mapId: string) => grids.get(mapId);
+
+const footprintRadius = 0.31;
+const solidBucketSize = 4;
+
+type IndexedSolid = {
+  solid: PlacementSolid;
+  x: number; z: number;
+  halfX: number; halfZ: number;
+  cos: number; sin: number;
+};
+
+const solidBuckets = new WeakMap<PlacementSolid[], Map<string, IndexedSolid[]>>();
+
+function nearbySolids(grid: PlacementGrid | undefined, x: number, z: number) {
+  const solids = grid?.contact?.solids;
+  if (!solids?.length) return [];
+  let buckets = solidBuckets.get(solids);
+  if (!buckets) {
+    buckets = new Map();
+    for (const solid of solids) {
+      const item = {
+        solid,
+        x: (solid.minX + solid.maxX) / 2,
+        z: (solid.minZ + solid.maxZ) / 2,
+        halfX: (solid.maxX - solid.minX) / 2,
+        halfZ: (solid.maxZ - solid.minZ) / 2,
+        cos: Math.cos(solid.yaw ?? 0),
+        sin: Math.sin(solid.yaw ?? 0),
+      };
+      const extentX = Math.abs(item.cos) * item.halfX + Math.abs(item.sin) * item.halfZ + footprintRadius;
+      const extentZ = Math.abs(item.sin) * item.halfX + Math.abs(item.cos) * item.halfZ + footprintRadius;
+      const minX = Math.floor((item.x - extentX) / solidBucketSize);
+      const maxX = Math.floor((item.x + extentX) / solidBucketSize);
+      const minZ = Math.floor((item.z - extentZ) / solidBucketSize);
+      const maxZ = Math.floor((item.z + extentZ) / solidBucketSize);
+      for (let iz = minZ; iz <= maxZ; iz++) {
+        for (let ix = minX; ix <= maxX; ix++) {
+          const key = `${ix},${iz}`;
+          const bucket = buckets.get(key);
+          if (bucket) bucket.push(item);
+          else buckets.set(key, [item]);
+        }
+      }
+    }
+    solidBuckets.set(solids, buckets);
+  }
+  return buckets.get(`${Math.floor(x / solidBucketSize)},${Math.floor(z / solidBucketSize)}`) ?? [];
+}
+
+function overlapsSolidFootprint(
+  item: IndexedSolid,
+  x: number,
+  z: number,
+  radius = footprintRadius,
+) {
+  const xOffset = x - item.x;
+  const zOffset = z - item.z;
+  const dx = Math.max(Math.abs(xOffset * item.cos + zOffset * item.sin) - item.halfX, 0);
+  const dz = Math.max(Math.abs(-xOffset * item.sin + zOffset * item.cos) - item.halfZ, 0);
+  return dx * dx + dz * dz <= radius * radius;
+}
+
+export function obstacleSupportsAt(
+  grid: PlacementGrid | undefined,
+  x: number,
+  z: number,
+  forPlacement = false,
+) {
+  const heights: number[] = [];
+  for (const item of nearbySolids(grid, x, z)) {
+    const radius = forPlacement && item.solid.centeredTop ? 0 : footprintRadius;
+    if (item.solid.walkableTop && overlapsSolidFootprint(item, x, z, radius)) {
+      heights.push(item.solid.maxY);
+    }
+  }
+  return heights;
+}
+
+export function hitsPlacementSolid(
+  grid: PlacementGrid | undefined,
+  x: number,
+  z: number,
+  feetY: number,
+  height: number,
+) {
+  return nearbySolids(grid, x, z).some((item) => {
+    const { solid } = item;
+    if (feetY >= solid.maxY - 0.025 || feetY + height <= solid.minY + 0.025) return false;
+    return overlapsSolidFootprint(item, x, z);
+  });
+}
+export function isRoofSupport(x: number, z: number, y: number, mapId: string) {
+  const grid = getPlacement(mapId);
+  return matchesSurface(grid?.roofCells?.[placementColumnAt(grid, x, z)], y * 100);
+}
 export function registerPlacement(mapId: string, data: PlacementGrid) {
   if (
     data.version !== 2 ||
@@ -94,6 +246,15 @@ function nearbyFloor(x: number, z: number) {
   return groundReferences.reduce((nearest, point) =>
     distance(point) < distance(nearest) ? point : nearest,
   ).height;
+}
+
+export function rampSupportAt(grid: PlacementGrid | undefined, x: number, z: number) {
+  const ramp = grid?.contact?.ramps?.find(({ minX, maxX, minZ, maxZ }) =>
+    x >= minX && x <= maxX && z >= minZ && z <= maxZ,
+  );
+  if (!ramp) return undefined;
+  const fraction = (z - ramp.minZ) / (ramp.maxZ - ramp.minZ);
+  return ramp.yAtMinZ + (ramp.yAtMaxZ - ramp.yAtMinZ) * fraction;
 }
 /** Valid standing heights near a position, in meters above the map origin. */
 export function agentFloors(x: number, z: number, mapId = ASCENT.id): number[] {
@@ -125,9 +286,8 @@ export function agentFloors(x: number, z: number, mapId = ASCENT.id): number[] {
         heights.length && distance <= Math.SQRT1_2 + 1e-6,
     )
     .sort((a, b) => a.distance - b.distance)[0];
-  if (!nearest) return [];
-
-  return nearest.heights.map((y) => {
+  const roofs = grid.roofCells?.[placementColumnAt(grid, x, z)];
+  const floors = nearest?.heights.map((y) => {
     const matching = corners.map(({ heights }) =>
       heights.length ? closest(heights, y) : NaN,
     );
@@ -137,10 +297,30 @@ export function agentFloors(x: number, z: number, mapId = ASCENT.id): number[] {
         (sum, h, i) => sum + h * corners[i].weight,
         0,
       );
-      return Math.round(height * 10) / 1000;
+      const interpolated = Math.round(height * 10) / 1000;
+      // Interpolation near a roof edge can cross into the excluded height band.
+      // Keep the sampled step there. The final roof filter still checks this layer.
+      return matchesSurface(roofs, interpolated * 100) ? y / 100 : interpolated;
     }
     return y / 100;
-  });
+  }) ?? [];
+  // The continuous stair collider joins the landings across the visual risers.
+  const rampY = rampSupportAt(grid, x, z);
+  if (rampY !== undefined) {
+    for (let index = floors.length - 1; index >= 0; index--) {
+      if (Math.abs(floors[index] - rampY) <= 0.24) floors.splice(index, 1);
+    }
+    floors.push(rampY);
+  }
+  for (const top of obstacleSupportsAt(grid, x, z, true)) {
+    if (!floors.some(y => Math.abs(y - top) < 0.025)) floors.push(top);
+  }
+  const eligible = roofs
+    ? floors.filter((height) => !matchesSurface(roofs, height * 100))
+    : floors;
+  return grid.contact?.solids?.length
+    ? eligible.filter(y => !hitsPlacementSolid(grid, x, z, y, 2))
+    : eligible;
 }
 
 export function agentGround(
@@ -153,11 +333,16 @@ export function agentGround(
   const floors = agentFloors(x, z, mapId);
   if (floors.length === 0) return null;
   if (preferred !== null) {
+    if (isRoofSupport(x, z, preferred, mapId)) return null;
     const ground = closest(floors, preferred);
     return Math.abs(ground - preferred) <= 1.5 ? ground : null;
   }
   if (mapId !== ASCENT.id) return Math.max(...floors);
   const nearby = nearbyFloor(x, z);
-  const automaticFloors = floors.filter((height) => height <= nearby + 5);
+  const grid = getPlacement(mapId);
+  const tops = grid?.obstacleTops?.[placementColumnAt(grid, x, z)];
+  const automaticFloors = floors.filter(
+    (height) => height <= nearby + 5 || matchesSurface(tops, height * 100),
+  );
   return automaticFloors.length ? Math.max(...automaticFloors) : null;
 }

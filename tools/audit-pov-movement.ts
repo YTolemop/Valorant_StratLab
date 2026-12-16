@@ -34,6 +34,8 @@ for (const map of MAPS) {
   let isolatedLayers = 0;
   let stepReplays = 0;
   let blockedStepReplays = 0;
+  const blockedExamples: { start: Feet; heading: number; end: Feet }[] = [];
+  const ticksPerCell = Math.ceil(step / (POV_MOTION.tick * POV_MOTION.runSpeed));
   for (const [id, heights] of columns) {
     const index = Number(id);
     const x = x0 + (index % width) * step;
@@ -45,35 +47,37 @@ for (const map of MAPS) {
     for (const height of heights) {
       standingLayers++;
       if (u >= 0 && u <= 1 && v >= 0 && v <= 1) validMapLayers++;
-      const neighbor = neighbors.findIndex((key) =>
-        cells[key]?.some(
-          (value) => Math.abs(value - height) <= POV_MOTION.stepHeight * 100,
-        ),
-      );
-      if (neighbor === -1) {
-        isolatedLayers++;
-        continue;
+      let connected = false;
+      for (const [neighbor, key] of neighbors.entries()) {
+        if (neighbor === 0 && index % width === 0) continue;
+        if (neighbor === 1 && index % width === width - 1) continue;
+        if (!cells[key]?.some(y => Math.abs(y - height) <= POV_MOTION.stepHeight * 100)) continue;
+        connected = true;
+        const start = { x, y: height / 100, z };
+        const state = startPovMotion(start);
+        const heading = [180, 0, 270, 90][neighbor];
+        const yaw = headingToYaw(heading);
+        state.vx = Math.cos((heading * Math.PI) / 180) * POV_MOTION.runSpeed;
+        state.vz = Math.sin((heading * Math.PI) / 180) * POV_MOTION.runSpeed;
+        for (let tick = 0; tick < ticksPerCell; tick++) {
+          advancePovMotion(state, input, yaw, terrain);
+        }
+        const endpoint = toMap(state.feet.x, state.feet.z, map.id);
+        assert(
+          endpoint.u >= 0 &&
+            endpoint.u <= 1 &&
+            endpoint.v >= 0 &&
+            endpoint.v <= 1,
+          map.id,
+        );
+        stepReplays++;
+        if (Math.hypot(state.feet.x - x, state.feet.z - z) < step - 1e-6) {
+          blockedStepReplays++;
+          if (blockedExamples.length < 20)
+            blockedExamples.push({ start, heading, end: state.feet });
+        }
       }
-      const start = { x, y: height / 100, z };
-      const state = startPovMotion(start);
-      const heading = [180, 0, 270, 90][neighbor];
-      const yaw = headingToYaw(heading);
-      state.vx = Math.cos((heading * Math.PI) / 180) * POV_MOTION.runSpeed;
-      state.vz = Math.sin((heading * Math.PI) / 180) * POV_MOTION.runSpeed;
-      for (let tick = 0; tick < 5; tick++) {
-        advancePovMotion(state, input, yaw, terrain);
-      }
-      const endpoint = toMap(state.feet.x, state.feet.z, map.id);
-      assert(
-        endpoint.u >= 0 &&
-          endpoint.u <= 1 &&
-          endpoint.v >= 0 &&
-          endpoint.v <= 1,
-        map.id,
-      );
-      stepReplays++;
-      if (Math.hypot(state.feet.x - x, state.feet.z - z) < 0.2)
-        blockedStepReplays++;
+      if (!connected) isolatedLayers++;
     }
   }
 
@@ -203,6 +207,7 @@ for (const map of MAPS) {
       isolatedLayers,
       stepReplays,
       blockedStepReplays,
+      blockedExamples,
       clearanceSamples: clearance
         ? Object.keys(clearance.ceilings).length
         : null,

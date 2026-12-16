@@ -25,7 +25,7 @@ export const usePreferences = create<{
   toggleCallouts: () => void;
 }>((set, get) => ({
   language: readPreference("stratlab-language") === "en" ? "en" : "zh-TW",
-  callouts: readPreference("stratlab-callouts") === "true",
+  callouts: readPreference("stratlab-callouts") !== "false",
   setLanguage(language) {
     set({ language });
     writePreference("stratlab-language", language);

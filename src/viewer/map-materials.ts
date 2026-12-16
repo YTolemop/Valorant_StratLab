@@ -46,6 +46,35 @@ export async function applyMapMaterials(scene: THREE.Object3D, mapId: string) {
   const basicMaterials = new Map<THREE.Material, THREE.MeshBasicMaterial>();
   const suppressed = new Set<THREE.Material>();
   const replaced = new Set<THREE.Texture>();
+  if (mapId === "haven") {
+    const basalt = [...materials].filter(
+      (material) =>
+        baseName(material.name) === "Basalt_0_EmissiveBlendA_MI" &&
+        !material.map &&
+        baseName(material.normalMap?.name ?? "") === "Basalt_0_M0_MediumChunkB_NM",
+    );
+    if (basalt.length) {
+      const diffuse = await new THREE.TextureLoader()
+        .loadAsync("/map-materials/Basalt_0_M0_MediumChunkB_DF.png")
+        .catch(() => null);
+      if (diffuse) {
+        // The source material uses Texture A with a repeat of 4.5.
+        diffuse.name = "Basalt_0_M0_MediumChunkB_DF";
+        diffuse.colorSpace = THREE.SRGBColorSpace;
+        diffuse.flipY = false;
+        diffuse.wrapS = diffuse.wrapT = THREE.RepeatWrapping;
+        diffuse.repeat.set(4.5, 4.5);
+        diffuse.needsUpdate = true;
+        for (const material of basalt) {
+          material.map = diffuse;
+          material.color.set(0xffffff);
+          material.needsUpdate = true;
+          tinted++;
+        }
+      }
+    }
+  }
+
   if (mapId === "icebox") {
     const fireplaces = [...materials].filter(
       (material) =>
