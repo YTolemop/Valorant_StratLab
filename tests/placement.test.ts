@@ -205,3 +205,26 @@ it("keeps a lower landing when interpolation overlaps the roof above it", () => 
   expect(agentGround(0.13, 0.13, 11.15, null, mapId)).toBeNull();
   expect(agentFloors(0, 0, mapId)).toEqual([11.09]);
 });
+
+import { isDecorativeSurface } from "../src/viewer/surface-materials";
+import { mapPovTerrain } from "../src/viewer/pov-movement";
+
+it("keeps the lower level below Summit steam and ignores its visual surface", () => {
+  const grid = correctPlacementGrid("summit", {
+    version: 2, step: 0.25, x0: 52.25, z0: 44.75, width: 2, depth: 2,
+    cells: { 0: [200, 765, 1024] },
+  });
+  expect(grid.cells[0]).toEqual([200, 1024]);
+  expect(isDecorativeSurface("M_Plummet_Water_Steam_v2.005")).toBe(true);
+  expect(isDecorativeSurface("M_Flat_RadialGlow.010")).toBe(true);
+  expect(isDecorativeSurface("Tree_3_M1_Conifer_MI.038")).toBe(true);
+  expect(isDecorativeSurface("Metal_M5_KingdomMetalTrimConstruction_MI")).toBe(false);
+});
+
+it("does not recover a discarded Ascent tree from the adjacent footprint", () => {
+  const terrain = mapPovTerrain("ascent");
+  for (const x of [-10.75, -10.5, -8.75]) {
+    expect(terrain.floors(x, -95.5)).toEqual([1]);
+    expect(terrain.contactFloors?.(x, -95.5)).toEqual([1]);
+  }
+});
