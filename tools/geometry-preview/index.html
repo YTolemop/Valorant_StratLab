@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StratLab 碰撞測試場</title>
+    <style>
+      body { margin: 0; color: #fff; background: #192728; font: 16px system-ui, sans-serif; }
+      canvas { display: block; }
+      aside { position: fixed; left: 1rem; top: 1rem; padding: .75rem 1rem; border-radius: .5rem; background: #162524e8; }
+      p { margin: .5rem 0; }
+      button { padding: .4rem .7rem; font: inherit; }
+      output { display: block; font-variant-numeric: tabular-nums; }
+      .views { display: flex; gap: .5rem; }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <strong>StratLab 碰撞測試場</strong>
+      <p>WASD 移動 · Space 跳躍 · Shift 慢走 · Esc 釋放滑鼠</p>
+      <div class="views">
+        <button id="play">進入第一人稱</button>
+        <button id="overview">俯瞰場景</button>
+        <button id="reset">回到起點</button>
+      </div>
+      <p><output aria-label="角色位置"></output></p>
+    </aside>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

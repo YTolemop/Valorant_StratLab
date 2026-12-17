@@ -1,3 +1,9 @@
+# Valorant StratLab
+
+在已備妥本機素材的專案根目錄執行 `pnpm install`、`pnpm build`，再執行 `pnpm start`。開發時使用 `pnpm dev`。Git 不含遊戲素材與私人房間資料。
+
+[專案資料索引](docs/專案資料索引.md) · [地圖修復紀錄](docs/stratlab-map-repair-log.md) · [13 張地圖抽測](docs/StratLab-QA.csv)
+
 # 2026-12-17：地圖站位與 POV 落腳判定
 
 - 11 張地圖共新增 6,589 筆站位格網修正，排除沒有地面支撐的高度。Bind 和 Icebox 的格網資料維持原樣。
@@ -53,10 +59,10 @@ Hush 轉換工具為 `tools/convert-hush.py`，使用現有 Blender 執行。來
 
 # 桌面主要專案（歷史紀錄）
 
-目前主要資料夾：`C:\Users\user\Desktop\Valorant StratLab`。2026-10-28 起在此修改，Documents/Codex 原資料夾保留為舊版備份。
+當時的主要資料夾位於桌面。2026-10-28 起在此修改，Documents/Codex 原資料夾保留為舊版備份。
 
 - **啟動戰術工作室.cmd**：啟動已建置版本。
-- **開發模式.cmd**：啟動即時預覽，修改 `src/` 後自動更新；同一時間只開一個模式，避免占用相同連接埠。
+- `pnpm dev`：啟動即時預覽，修改 `src/` 後自動更新；同一時間只開一個模式，避免占用相同連接埠。
 - 網址：<http://127.0.0.1:8780/>。
 - 原始碼、素材、套件、測試與既有房間資料均在此資料夾。原始遊戲匯出、USD、Blender 中間檔與相關工具已整合至 `work/`；人物與技能來源記錄中的 `work/` 路徑可直接從本專案找到。
 - 檔案位置及開啟方式請看 [專案資料索引](docs/專案資料索引.md)。地圖擷取簡報在 `presentations/`，早期 POV 測試包在 `outputs/legacy-pov/`。
@@ -215,4 +221,4 @@ pnpm test:rooms   # 真實 WebSocket 整合測試，使用 8781
 
 
 ## 2026-12-13 地圖修復
-程式碼已含修正。既有本機地圖請解壓 [修復包](docs/StratLab-map-repair.zip)，先以 python apply-stratlab-map-repair.py 專案路徑 --check 核對版本，通過後移除 --check 執行。地圖資產不隨 Git 發布。詳見[驗收說明](docs/stratlab-map-repair.md)。
+目前版本已包含後續程式修正。以下修復包會比對舊版原始碼雜湊，僅適用於升級前的相容版本。已更新的專案請勿覆寫程式碼。舊版專案可解壓 [修復包](docs/StratLab-map-repair.zip)，先以 python apply-stratlab-map-repair.py 專案路徑 --check 核對版本，通過後移除 --check 執行。地圖資產不隨 Git 發布。詳見[驗收說明](docs/stratlab-map-repair.md)。

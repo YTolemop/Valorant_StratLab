@@ -392,4 +392,3 @@ it("does not use a platform above the step limit as a safety floor", () => {
   expect(state.feet.y).toBe(0);
   expect(state.grounded).toBe(true);
 });
-
