@@ -17,6 +17,9 @@ if (productionOrigin && !/^http:\/\/127\.0\.0\.1:\d+$/.test(productionOrigin)) {
 const maps = JSON.parse(await readFile(resolve(currentBuild ? root : qa, "src/released-maps.json")));
 const requested = process.argv.slice(2);
 const movementAudit = process.env.STRATLAB_MOVEMENT_AUDIT === "1";
+const folder = process.env.STRATLAB_ROUTE_DIR;
+const routeTag = process.env.STRATLAB_ROUTE_TAG;
+if (routeTag) assert(folder && movementAudit && requested.length === 1 && /^[AD][ABC]$/.test(routeTag));
 const appearanceAudit = process.env.STRATLAB_APPEARANCE_AUDIT === "1";
 const localizationAudit = process.env.STRATLAB_LOCALIZATION_AUDIT === "1";
 const meshAudit = process.env.STRATLAB_MESH_AUDIT === "1";
@@ -90,7 +93,7 @@ const chrome = spawn(
       : []),
     offline ? "--remote-debugging-pipe" : `--remote-debugging-port=${debugPort}`,
     `--user-data-dir=${profile}`,
-    "--window-size=1200,900",
+    routeTag ? "--window-size=960,700" : "--window-size=1200,900",
     "--no-first-run",
     "--no-default-browser-check",
     "about:blank",
@@ -574,7 +577,15 @@ try {
       }
     }
     const callouts = siteSurvey && (map.callouts ?? ascentCallouts);
-    const [first, second, third] = stablePoints(grid, map, callouts);
+    let [first, second, third] = stablePoints(grid, map, callouts);
+    let route;
+    if (routeTag) {
+      route=JSON.parse(await readFile(resolve(folder,"routes",map.id+".json"),"utf8")).find(r=>r.tag===routeTag);
+      assert(route && route.gap <= 5, "No valid route to site");
+      const [x,y,z]=route.track[0];
+      if(Math.hypot(x-first.x,z-first.z)<4)first=second;
+      second={x,y,z,u:z*map.xMultiplier+map.xOffset,v:x*map.zMultiplier+map.zOffset};
+    }
     await evaluate("document.querySelector('.place-agent').click()");
     await click(await screen(first));
     const inserted = await until(async () => {
@@ -660,7 +671,10 @@ try {
     }
     const shot = () => capturePov(viewport);
     const beforeTurn = movementAudit ? undefined : await shot();
-    if (movementAudit) await moveInPov(viewport, moved);
+    if (route) {
+      const {walkRoute}=await import("./web-route-runner.mjs");
+      await walkRoute({map,route,viewport,turnInPov,evaluate,send,delay,until,leavePov,capturePov,draft,agent:moved,folder});
+    } else if (movementAudit) await moveInPov(viewport, moved);
     else if (currentBuild) await turnInPov(viewport);
     else await drag(
         { x: x + width * 0.48, y: y + height * 0.5 },
@@ -825,7 +839,7 @@ try {
       revision: map.revision,
       rejectedVoidDrag: true,
       povTurned: true,
-      ...(movementAudit ? { pointerLockMovementAndBoardSync: true } : {}),
+      ...(route ? {roundTrip:route.tag} : movementAudit ? { pointerLockMovementAndBoardSync: true } : {}),
       placedSurface: inserted.surfaceY,
       draggedSurface: moved.surfaceY,
       draggedPosition: { x: second.x, z: second.z },

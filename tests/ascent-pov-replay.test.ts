@@ -48,7 +48,9 @@ function replay(
     advancePovMotion(
       state,
       {
-        forward: Number(tick >= (controls.startAt ?? 0) && tick < (controls.stopAt ?? ticks)),
+        forward: Number(
+          tick >= (controls.startAt ?? 0) && tick < (controls.stopAt ?? ticks),
+        ),
         right: 0,
         walk: controls.walk ?? false,
         crouch: tick >= (controls.tuckAt ?? ticks),
@@ -304,13 +306,16 @@ it("crosses the measured grass surface west of the Market approach", () => {
   expect(feet.y).toBeCloseTo(3, 2);
 });
 
-it.each([undefined, 17])("keeps the eastern cliff inside the surveyed floor (jump: %s)", (jumpAt) => {
-  const edge = replay({ x: 37, y: 0.05, z: -9 }, 180, 215, 0, { jumpAt });
-  expect(edge.feet.x).toBeGreaterThan(36.3);
-  expect(edge.feet.x).toBeLessThan(36.5);
-  const inland = replay(edge, 0, 145, 0, { stopAt: 28, walk: true });
-  expect(inland.feet.x).toBeGreaterThan(36.8);
-});
+it.each([undefined, 17])(
+  "keeps the eastern cliff inside the surveyed floor (jump: %s)",
+  (jumpAt) => {
+    const edge = replay({ x: 37, y: 0.05, z: -9 }, 180, 215, 0, { jumpAt });
+    expect(edge.feet.x).toBeGreaterThan(36.3);
+    expect(edge.feet.x).toBeLessThan(36.5);
+    const inland = replay(edge, 0, 145, 0, { stopAt: 28, walk: true });
+    expect(inland.feet.x).toBeGreaterThan(36.8);
+  },
+);
 
 it("lands on the real lower paving when leaving the spawn terrace", () => {
   const { feet } = replay({ x: 5.5, y: 3.37, z: 16.5 }, 45, 155, 2.85, {
@@ -343,33 +348,48 @@ it("accepts Space and Ctrl together while pressing against the small crate", () 
 
 it("crouch-jumps from A Lobby paving to both wooden crates and jumps back down", () => {
   const small = replay({ x: 45.8, y: 4, z: -27.6 }, 0, 160, 3.97, {
-    jumpAt: 7, tuckAt: 8, stopAt: 80, checkSolid: true,
+    jumpAt: 7,
+    tuckAt: 8,
+    stopAt: 80,
+    checkSolid: true,
   });
   expect(small.feet.x).toBeGreaterThan(46.6);
   expect(small.feet.y).toBeCloseTo(4.99, 2);
 
   const large = replay(small, 345, 185, 4.95, {
-    startAt: 24, jumpAt: 29, tuckAt: 30, stopAt: 91, checkSolid: true,
+    startAt: 24,
+    jumpAt: 29,
+    tuckAt: 30,
+    stopAt: 91,
+    checkSolid: true,
   });
   expect(large.feet.x).toBeGreaterThan(47.5);
   expect(large.feet.y).toBeCloseTo(5.98, 1);
 
   const { feet } = replay(large, 135, 220, 3.94, {
-    startAt: 24, jumpAt: 29, stopAt: 136, checkSolid: true,
+    startAt: 24,
+    jumpAt: 29,
+    stopAt: 136,
+    checkSolid: true,
   });
   expect(feet.y).toBeCloseTo(4, 1);
 });
 
 it("crouch-jumps onto the A Lobby bike seat and lands on the paving after dismounting", () => {
   const seat = replay({ x: 48.964, y: 4, z: -35.124 }, 285, 160, 3.96, {
-    jumpAt: 5, tuckAt: 6, stopAt: 45, checkSolid: true,
+    jumpAt: 5,
+    tuckAt: 6,
+    stopAt: 45,
+    checkSolid: true,
   });
   expect(seat.feet.x).toBeCloseTo(49.3, 1);
   expect(seat.feet.z).toBeCloseTo(-36.38, 1);
   expect(seat.feet.y).toBeCloseTo(4.78, 2);
 
   const { feet } = replay(seat, 180, 160, 3.95, {
-    startAt: 24, stopAt: 85, checkSolid: true,
+    startAt: 24,
+    stopAt: 85,
+    checkSolid: true,
   });
   expect(feet.x).toBeLessThan(47.5);
   expect(feet.y).toBeCloseTo(4, 1);
@@ -379,20 +399,71 @@ it.each([
   ["green crate", 25.98, -24.01, 5.99],
   ["metal crate", 10.98, -36, 6],
   ["stone cover", 68, -56, 5.94],
-] as const)("supports the %s top without allowing a character inside", (_name, x, z, y) => {
-  expect(agentFloors(x, z, "ascent").some(floor => Math.abs(floor - y) < 0.07)).toBe(true);
-  expect(terrain.hitsSolid?.(x, z, y - 0.3, 2)).toBe(true);
-  expect(terrain.hitsSolid?.(x, z, y, 2)).toBe(false);
-});
+] as const)(
+  "supports the %s top without allowing a character inside",
+  (_name, x, z, y) => {
+    expect(
+      agentFloors(x, z, "ascent").some((floor) => Math.abs(floor - y) < 0.07),
+    ).toBe(true);
+    expect(terrain.hitsSolid?.(x, z, y - 0.3, 2)).toBe(true);
+    expect(terrain.hitsSolid?.(x, z, y, 2)).toBe(false);
+  },
+);
 
-it.each([true, false])("climbs the stepped paving from both diagonals and returns (walk=%s)", walk => {
-  const controls = { walk, stopAt: walk ? 130 : 86, checkSolid: true };
-  for (const heading of [-90, -85, -95]) {
-    const up = replay({ x: -10, y: 1, z: -36 }, heading, 180, 1, controls);
-    expect(up.feet.z).toBeLessThan(-40);
-    expect(up.feet.y).toBeCloseTo(2);
-    const down = replay(up, heading + 180, 180, 1, controls);
-    expect(down.feet.z).toBeGreaterThan(-36.2);
-    expect(down.feet.y).toBeCloseTo(1);
-  }
-});
+it.each([true, false])(
+  "climbs the stepped paving from both diagonals and returns (walk=%s)",
+  (walk) => {
+    const controls = { walk, stopAt: walk ? 130 : 86, checkSolid: true };
+    for (const heading of [-90, -85, -95]) {
+      const up = replay({ x: -10, y: 1, z: -36 }, heading, 180, 1, controls);
+      expect(up.feet.z).toBeLessThan(-40);
+      expect(up.feet.y).toBeCloseTo(2);
+      const down = replay(up, heading + 180, 180, 1, controls);
+      expect(down.feet.z).toBeGreaterThan(-36.2);
+      expect(down.feet.y).toBeCloseTo(1);
+    }
+  },
+);
+
+it.each([
+  [-7, 2.4, -80],
+  [-20.5, 0.4, -84],
+  [-13, 1.51, -42.5],
+])(
+  "descends the x-axis stair from %s without catching the last tread",
+  (x, y, z) => {
+    for (const walk of [false, true]) {
+      const state = replay({ x, y, z }, 180, 90, y - 2.1, {
+        walk,
+        checkSolid: true,
+      });
+      expect(state.feet.x).toBeLessThan(x - 1);
+      expect(state.feet.y).toBeLessThan(y - 0.3);
+    }
+  },
+);
+it.each([
+  [-7, 2.4, -80, 3, 1],
+  [-20.5, 0.4, -84, 1, -1],
+  [-13, 1.51, -42.5, 2, 1],
+])(
+  "reaches both landings on the Ascent stair at x=%s",
+  (x, y, z, top, bottom) => {
+    for (const walk of [false, true])
+      for (const jump of [false, true])
+        for (const heading of [0, 180]) {
+          const s = replay({ x, y, z }, heading, 165, bottom - 0.05, {
+            walk,
+            stopAt: 70,
+            jumpAt: jump ? 5 : undefined,
+            checkSolid: true,
+          });
+          expect((s.feet.x - x) * (heading === 0 ? 1 : -1)).toBeGreaterThan(
+            1.4,
+          );
+          expect(
+            Math.abs(s.feet.y - (heading === 0 ? top : bottom)),
+          ).toBeLessThan(0.03);
+        }
+  },
+);

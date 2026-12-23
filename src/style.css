@@ -2118,7 +2118,7 @@ button:focus-visible {
     display: none;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .app .header {
     height: auto;
     min-height: 64px;
@@ -2174,3 +2174,19 @@ button:focus-visible {
     padding-inline: 4px;
   }
 }
+.app .header-actions .settings-toggle > svg {display:block}
+.app .header-actions .settings-toggle {padding:0;width:36px;min-width:32px;justify-content:center}
+.preferences .pref-line,.preferences .bindings button {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.preferences .pref-line {margin:18px 0 10px;font-weight:600;flex-wrap:wrap}
+.preferences input[type=range]{width:100%;padding:0;accent-color:#67dfcf;cursor:pointer}
+.preferences .bindings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.preferences .bindings button{height:40px;padding:0 12px}
+.preferences .bindings button[aria-pressed=true]{border-color:#59dfcb;background:#164443}
+.preferences kbd,.preferences output{font:600 14px monospace;color:#80ebd8}
+.preferences select{color:inherit;background:#11202c;border:1px solid #46616e;padding:7px;border-radius:6px;max-width:100%}
+.preferences [role=alert]{color:#ffac91;margin-bottom:10px}
+.preferences .dialog-actions{flex-wrap:wrap}
+.preferences .dialog-actions button:first-child{margin-right:auto}
+
+.preferences .folder-row {display:flex;align-items:center;justify-content:space-between;gap:12px;color:#80ebd8;overflow-wrap:anywhere}
+.preferences .folder-row button {flex-shrink:0}

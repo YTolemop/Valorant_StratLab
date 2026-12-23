@@ -19,6 +19,8 @@ const headings = [0, 45, 90, 135, 180, 225, 270, 315];
 const input = { forward: 1, right: 0, walk: false, crouch: false, jump: false };
 const labels: Record<string, Record<string, number[]>> = labelPositions;
 for (const map of MAPS) {
+  if (process.argv.length > 2 && !process.argv.slice(2).includes(map.id))
+    continue;
   if (map.id !== ASCENT.id) {
     registerPlacement(map.id, read(`public/maps/${map.id}/placement.json`));
     registerVision(map.id, read(`public/maps/${map.id}/vision.json`));
@@ -34,8 +36,12 @@ for (const map of MAPS) {
   let isolatedLayers = 0;
   let stepReplays = 0;
   let blockedStepReplays = 0;
+  const causes: Record<string, number> = {};
+  const unexplained: unknown[] = [];
   const blockedExamples: { start: Feet; heading: number; end: Feet }[] = [];
-  const ticksPerCell = Math.ceil(step / (POV_MOTION.tick * POV_MOTION.runSpeed));
+  const ticksPerCell = Math.ceil(
+    step / (POV_MOTION.tick * POV_MOTION.runSpeed),
+  );
   for (const [id, heights] of columns) {
     const index = Number(id);
     const x = x0 + (index % width) * step;
@@ -51,7 +57,12 @@ for (const map of MAPS) {
       for (const [neighbor, key] of neighbors.entries()) {
         if (neighbor === 0 && index % width === 0) continue;
         if (neighbor === 1 && index % width === width - 1) continue;
-        if (!cells[key]?.some(y => Math.abs(y - height) <= POV_MOTION.stepHeight * 100)) continue;
+        if (
+          !cells[key]?.some(
+            (y) => Math.abs(y - height) <= POV_MOTION.stepHeight * 100,
+          )
+        )
+          continue;
         connected = true;
         const start = { x, y: height / 100, z };
         const state = startPovMotion(start);
@@ -73,6 +84,67 @@ for (const map of MAPS) {
         stepReplays++;
         if (Math.hypot(state.feet.x - x, state.feet.z - z) < step - 1e-6) {
           blockedStepReplays++;
+          const pts = Array.from({ length: 33 }, (_, i) => [
+            x + (Math.cos((heading * Math.PI) / 180) * step * i) / 32,
+            z + (Math.sin((heading * Math.PI) / 180) * step * i) / 32,
+          ]);
+          let cause = pts.some(([a, b]) =>
+            terrain.hitsSolid?.(a, b, start.y, POV_MOTION.standingHeight),
+          )
+            ? "solid"
+            : pts.some(
+                  ([a, b]) =>
+                    !terrain
+                      .floors(a, b)
+                      .some(
+                        (h) =>
+                          Math.abs(h - start.y) <= POV_MOTION.stepHeight + 1e-6,
+                      ),
+                )
+              ? "excludedLayer"
+              : pts.some(([a, b]) =>
+                    terrain.hitsWall(a, b, start.y, POV_MOTION.standingHeight),
+                  )
+                ? "wall"
+                : pts.some(
+                      ([a, b]) =>
+                        (terrain.ceiling?.(a, b, start.y) ?? Infinity) <
+                        start.y + POV_MOTION.standingHeight - 0.015,
+                    )
+                  ? "ceiling"
+                  : pts.some(([a, b]) =>
+                        terrain
+                          .contactFloors?.(a, b)
+                          .some(
+                            (h) =>
+                              h > start.y + 0.02 &&
+                              h <= start.y + POV_MOTION.stepHeight,
+                          ),
+                      )
+                    ? "riser"
+                    : "review";
+          if (cause === "review") {
+            // One full-speed tick can overshoot a cell and hit the next wall.
+            // Keep the initial shortfall, but check whether the target is reachable.
+            const retry = startPovMotion(start);
+            retry.vx =
+              Math.cos((heading * Math.PI) / 180) * POV_MOTION.runSpeed;
+            retry.vz =
+              Math.sin((heading * Math.PI) / 180) * POV_MOTION.runSpeed;
+            for (let tick = 0; tick < 120; tick++) {
+              advancePovMotion(retry, input, yaw, terrain);
+              const progress =
+                (retry.feet.x - x) * Math.cos((heading * Math.PI) / 180) +
+                (retry.feet.z - z) * Math.sin((heading * Math.PI) / 180);
+              if (progress >= step - 1e-6) {
+                cause = "clearedOnRetry";
+                break;
+              }
+            }
+          }
+          causes[cause] = (causes[cause] ?? 0) + 1;
+          if (cause === "review")
+            unexplained.push({ start, heading, end: state.feet });
           if (blockedExamples.length < 20)
             blockedExamples.push({ start, heading, end: state.feet });
         }
@@ -208,6 +280,8 @@ for (const map of MAPS) {
       stepReplays,
       blockedStepReplays,
       blockedExamples,
+      causes,
+      unexplained,
       clearanceSamples: clearance
         ? Object.keys(clearance.ceilings).length
         : null,

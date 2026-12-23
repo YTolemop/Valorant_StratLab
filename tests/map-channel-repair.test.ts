@@ -1,0 +1,96 @@
+import { expect, it } from "vitest";
+import * as THREE from "three";
+import {
+  repairPackedSurface,
+  applyMapMaterials,
+} from "../src/viewer/map-materials";
+
+it("uses verified roughness and metalness instead of the exported ORM layout", () => {
+  const packed = Object.assign(new THREE.Texture(), {
+    name: "Wood_M15_OldSplintered_MRA",
+  });
+  const wood = new THREE.MeshStandardMaterial({
+    metalness: 1,
+    roughnessMap: packed,
+    metalnessMap: packed,
+  });
+  expect(repairPackedSurface(wood)).toBe(true);
+  expect(wood.metalness).toBe(0);
+  expect(repairPackedSurface(wood)).toBe(false);
+  const shader = {
+    fragmentShader:
+      "#include <metalnessmap_fragment>\n#include <roughnessmap_fragment>",
+  };
+  wood.onBeforeCompile(
+    shader as Parameters<typeof wood.onBeforeCompile>[0],
+    {} as THREE.WebGLRenderer,
+  );
+  expect(shader.fragmentShader).toContain("texelRoughness.b");
+  expect(shader.fragmentShader).not.toContain("texelRoughness.g");
+  expect(shader.fragmentShader).toContain("min(metalness, 0.55)");
+});
+it("leaves unverified textures and independent metal maps unchanged", () => {
+  const a = new THREE.Texture(),
+    b = new THREE.Texture();
+  const m = new THREE.MeshStandardMaterial({
+    metalness: 0.85,
+    metalnessMap: a,
+    roughnessMap: a,
+  });
+  expect(repairPackedSurface(m)).toBe(false);
+  a.name = "MRA_MRA";
+  m.roughnessMap = b;
+  expect(repairPackedSurface(m)).toBe(false);
+  expect(m.metalness).toBe(0.85);
+});
+it("keeps walls visible while removing exported particle masks at Abyss Mid Catwalk", async () => {
+  const mesh = (name: string, map: string) =>
+    new THREE.Mesh(
+      undefined,
+      new THREE.MeshStandardMaterial({
+        name,
+        map: Object.assign(new THREE.Texture(), { name: map }),
+        alphaTest: 0.5,
+      }),
+    );
+  const dust = mesh("M_SpriteStack_DustMotes.012", "T_Dustmotes_2x2");
+  const cone = mesh(
+    "M_Sprite_ConeLight.049",
+    "NoiseDistortion_GS_01_TEX_Grayscale",
+  );
+  const wall = mesh("Metal_M0_Panel", "T_Dustmotes_2x2");
+  await applyMapMaterials(new THREE.Group().add(dust, cone, wall), "abyss");
+  expect([dust.visible, cone.visible, wall.visible]).toEqual([
+    false,
+    false,
+    true,
+  ]);
+});
+it.each([
+  ["bind", "Kingdom_0_M0_Metal_MI.049"],
+  ["icebox", "Kingdom_0_M0_MetalFrost_MI.001"],
+])(
+  "restores diffuse detail only to the matching %s panels",
+  async (id, name) => {
+    const map = Object.assign(new THREE.Texture(), {
+      name: "Kingdom_0_M0_Metal_DF",
+    });
+    const panel = new THREE.MeshStandardMaterial({ name, map });
+    const other = new THREE.MeshStandardMaterial({ name: "Wall", map });
+    const tinted = new THREE.MeshStandardMaterial({
+      name,
+      map,
+      color: 0x353535,
+    });
+    const scene = new THREE.Group().add(
+      ...[panel, other, tinted].map((m) => new THREE.Mesh(undefined, m)),
+    );
+    await applyMapMaterials(scene, id);
+    const value = panel.color.r;
+    expect(value).toBeGreaterThan(1);
+    expect(other.color.r).toBe(1);
+    expect(tinted.color.getHex()).toBe(0x353535);
+    await applyMapMaterials(scene, id);
+    expect(panel.color.r).toBe(value);
+  },
+);

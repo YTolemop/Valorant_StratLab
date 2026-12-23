@@ -44,17 +44,7 @@ import {
   type Agent,
   type Board,
 } from "./domain";
-const movementKeys = new Set([
-  "KeyW",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "ShiftLeft",
-  "ShiftRight",
-  "ControlLeft",
-  "ControlRight",
-  "Space",
-]);
+import { binding, label, useOptions } from "./Settings";
 let currentModel: { id: string; promise: Promise<THREE.Group> } | undefined;
 // Returning to 2D pauses rendering while retaining GPU assets for the next POV.
 let cachedRenderer: THREE.WebGLRenderer | undefined;
@@ -188,7 +178,8 @@ export default function Viewer3D({
   agent: Agent;
   board: Board;
 }) {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
+  const controls = useOptions((o) => o.keys);
   const { mapId } = board;
   const host = useRef<HTMLDivElement>(null),
     engine = useRef<ViewerEngine | null>(null),
@@ -277,7 +268,7 @@ export default function Viewer3D({
     let lastPoseReport = -Infinity;
     const canvas = renderer.domElement;
     let terrain = mapPovTerrain(mapId);
-    const keys = new Set<string>();
+    const keys = new Map<string, keyof typeof controls>();
     let controlling = false;
     let jumpQueued = false;
     let previousTick = 0;
@@ -303,6 +294,10 @@ export default function Viewer3D({
       if (time - lastPoseReport < 70) return;
       lastPoseReport = time;
       publishPose(yawToHeading(api.yaw));
+    };
+    const pressed = (action: keyof typeof controls) => {
+      for (const held of keys.values()) if (held === action) return true;
+      return false;
     };
     const clearKeys = () => {
       keys.clear();
@@ -391,6 +386,8 @@ export default function Viewer3D({
       baseline = current;
       motion = startPovMotion({ x, y, z });
       controlling = true;
+      lastFrame = 0;
+      intervals.length = 0;
       clearKeys();
       setLocked(true);
       renderer.setPixelRatio(movingRatio);
@@ -406,20 +403,21 @@ export default function Viewer3D({
         if (event.type === "keydown") document.exitPointerLock();
         return;
       }
-      if (!movementKeys.has(event.code) || event.metaKey || event.altKey) return;
+      const action = binding(event.code);
+      if (!action || (event.type === "keydown" && (event.metaKey || event.altKey))) return;
       event.preventDefault();
       event.stopPropagation();
       if (event.type === "keyup") keys.delete(event.code);
       else {
-        if (event.code === "Space" && !event.repeat) jumpQueued = true;
-        keys.add(event.code);
+        if (action === "jump" && !event.repeat) jumpQueued = true;
+        keys.set(event.code, action);
       }
     };
     const move = (event: MouseEvent) => {
       if (!controlling) return;
-      api.yaw -= event.movementX * 0.004;
+      api.yaw -= event.movementX * 0.004 * useOptions.getState().sensitivity;
       api.pitch = THREE.MathUtils.clamp(
-        api.pitch - event.movementY * 0.004, -1.48, 1.48,
+        api.pitch - event.movementY * 0.004 * useOptions.getState().sensitivity, -1.48, 1.48,
       );
       camera.rotation.set(api.pitch, api.yaw, 0);
       reportPose(performance.now());
@@ -430,7 +428,10 @@ export default function Viewer3D({
       finishMovement();
     };
     const visibilityChanged = () => {
-      if (document.hidden) blur();
+      if (document.hidden) {
+        lastFrame = 0;
+        blur();
+      }
     };
     canvas.addEventListener("click", api.capture);
     document.addEventListener("pointerlockchange", lockChanged);
@@ -449,10 +450,10 @@ export default function Viewer3D({
         previousTick = time;
         while (accumulator >= POV_MOTION.tick) {
           advancePovMotion(motion, {
-            forward: Number(keys.has("KeyW")) - Number(keys.has("KeyS")),
-            right: Number(keys.has("KeyD")) - Number(keys.has("KeyA")),
-            walk: keys.has("ShiftLeft") || keys.has("ShiftRight"),
-            crouch: keys.has("ControlLeft") || keys.has("ControlRight"),
+            forward: Number(pressed("forward")) - Number(pressed("back")),
+            right: Number(pressed("right")) - Number(pressed("left")),
+            walk: pressed("walk"),
+            crouch: pressed("crouch"),
             jump: jumpQueued,
           }, api.yaw, terrain);
           jumpQueued = false;
@@ -479,11 +480,12 @@ export default function Viewer3D({
         }
       }
       if (dirty) {
-        if ((controlling || benchmarking) && lastFrame && time - lastFrame < 500) {
+        // Exclude paused frames, but keep slow frames during the benchmark.
+        if ((controlling || benchmarking) && lastFrame && time > lastFrame && !document.hidden) {
           intervals.push(time - lastFrame);
-          if (intervals.length > 120) intervals.shift();
+          if (!benchmarking && intervals.length > 120) intervals.splice(0, intervals.length - 120);
         }
-        lastFrame = time;
+        lastFrame = (controlling || benchmarking) && !document.hidden ? time : 0;
         renderer.render(scene, camera);
         dirty = false;
         if (controlling) reportPose(time);
@@ -498,7 +500,7 @@ export default function Viewer3D({
               ? intervals.reduce((a, b) => a + b, 0) / intervals.length
               : 0,
             p95: sorted.length
-              ? sorted[Math.floor((sorted.length - 1) * 0.95)]
+              ? sorted[Math.ceil(sorted.length * 0.95) - 1]
               : 0,
           });
         }
@@ -729,7 +731,13 @@ export default function Viewer3D({
       <div className="pov-bar">
         <span className="live-dot" />
         {t("人物 POV")} <strong>{agent.label}</strong>
-        <span>{t("WASD 移動 · Shift 慢走 · Ctrl 蹲下 · Space 跳躍 · Esc 釋放滑鼠")}</span>
+        <span>
+          {[controls.forward, controls.left, controls.back, controls.right].map(label).join(" ")} {language === "en" ? "Move" : "移動"}
+          {" · "}{label(controls.walk)} {language === "en" ? "Walk" : "慢走"}
+          {" · "}{label(controls.crouch)} {language === "en" ? "Crouch" : "蹲下"}
+          {" · "}{label(controls.jump)} {language === "en" ? "Jump" : "跳躍"}
+          {" · Esc "}{language === "en" ? "Release mouse" : "釋放滑鼠"}
+        </span>
       </div>
       <div className="pov-viewport">
         <div className="pov-frame" ref={host} data-testid="pov-canvas" />
@@ -804,8 +812,8 @@ export default function Viewer3D({
               calls: performanceInfo.calls,
               triangles: Math.round(performanceInfo.triangles / 1000),
               textures: performanceInfo.textures,
-              mean: performanceInfo.frame.toFixed(1),
-              p95: performanceInfo.p95.toFixed(1),
+              mean: performanceInfo.frame ? performanceInfo.frame.toFixed(1) : "—",
+              p95: performanceInfo.p95 ? performanceInfo.p95.toFixed(1) : "—",
             },
           )}
         </p>

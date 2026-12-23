@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
+  Settings,
   Undo2,
   Redo2,
   Download,
@@ -25,14 +26,15 @@ import { PlannerSidebar, AgentDock, ArmedHint } from "./AgentControls";
 import { slotKeys, utilityCategory } from "./abilities";
 import PovBoundary from "./PovBoundary";
 import { useLocale, usePreferences, type Language } from "./locale";
+import { SettingsPanel, useOptions, saveFile } from "./Settings";
 const Viewer3D = lazy(() => import("./Viewer3D"));
 export default function App() {
   const { language, t } = useLocale();
   const { callouts, setLanguage, toggleCallouts } = usePreferences();
   const s = useBoard(),
-    [modal, setModal] = useState<"room" | "files" | "new" | "clear" | null>(
-      null,
-    ),
+    [modal, setModal] = useState<
+      "settings" | "room" | "files" | "new" | "clear" | null
+    >(null),
     [roomInput, setRoomInput] = useState(""),
     [saved, setSaved] = useState<Board[]>([]),
     [draft, setDraft] = useState<Board | null>(null),
@@ -72,6 +74,35 @@ export default function App() {
     saveNamed()
       .then(() => s.set({ notice: "已另存至此瀏覽器的戰術清單" }))
       .catch(() => s.set({ notice: "儲存失敗，請下載 JSON 備份" }));
+  const folderName = useOptions((o) => o.directory);
+  const fileMode = useOptions((o) => o.file);
+  const savePreferred = async () => {
+    if (!fileMode) {
+      await saveNamed();
+      return true;
+    }
+    try {
+      await saveFile(s.board);
+      return true;
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return false;
+      throw err;
+    }
+  };
+  const quickSave = async () => {
+    if (!fileMode) return saveToBrowser();
+    try {
+      if (await savePreferred())
+        s.set({ notice: language === "en" ? "JSON saved" : "JSON 已儲存" });
+    } catch {
+      s.set({
+        notice:
+          language === "en"
+            ? "Save failed. Download JSON from Files."
+            : "儲存失敗，請下載 JSON 備份",
+      });
+    }
+  };
   const openFiles = async () => {
     setModal("files");
     const [savedResult, draftResult] = await Promise.allSettled([
@@ -95,8 +126,7 @@ export default function App() {
   const saveAndNew = async () => {
     setSavingNew(true);
     try {
-      await saveNamed();
-      newBoard();
+      if (await savePreferred()) newBoard();
     } catch {
       s.set({ notice: "儲存失敗，請先下載 JSON 備份" });
     } finally {
@@ -109,6 +139,8 @@ export default function App() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (modal) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s")
+          e.preventDefault();
         if (e.key === "Escape" && !savingNew) setModal(null);
         return;
       }
@@ -126,17 +158,17 @@ export default function App() {
       if (e.key === "Escape") s.set({ mode: "2d", tool: "select" });
       if (e.key === "Delete" || e.key === "Backspace") remove();
       if (e.ctrlKey || e.metaKey) {
-        if (e.key === "z") {
+        if (e.key.toLowerCase() === "z") {
           e.preventDefault();
           e.shiftKey ? s.redo() : s.undo();
         }
-        if (e.key === "y") {
+        if (e.key.toLowerCase() === "y") {
           e.preventDefault();
           s.redo();
         }
-        if (e.key === "s") {
+        if (e.key.toLowerCase() === "s") {
           e.preventDefault();
-          void saveToBrowser();
+          if (!e.repeat) void quickSave();
         }
       }
     };
@@ -194,6 +226,14 @@ export default function App() {
           }}
         />
         <div className="header-actions">
+          <button
+            className="settings-toggle"
+            title={language === "en" ? "Settings" : "設定"}
+            aria-label={language === "en" ? "Settings" : "設定"}
+            onClick={() => setModal("settings")}
+          >
+            <Settings size={18} />
+          </button>
           <select
             className="language-picker"
             aria-label={t("語言")}
@@ -297,7 +337,11 @@ export default function App() {
                 <Suspense
                   fallback={<div className="boot">{t("準備 POV…")}</div>}
                 >
-                  <Viewer3D key={`${s.board.mapId}:${agent.id}`} agent={agent} board={s.board} />
+                  <Viewer3D
+                    key={`${s.board.mapId}:${agent.id}`}
+                    agent={agent}
+                    board={s.board}
+                  />
                 </Suspense>
               </PovBoundary>
             )}
@@ -358,7 +402,9 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            {modal === "room" ? (
+            {modal === "settings" ? (
+              <SettingsPanel close={() => setModal(null)} />
+            ) : modal === "room" ? (
               <>
                 <h2>{t("一起布置同一套戰術")}</h2>
                 <p>
@@ -495,6 +541,17 @@ export default function App() {
                   <button onClick={() => file.current?.click()}>
                     <Upload size={17} /> {t("匯入 JSON")}
                   </button>
+                  {fileMode && (
+                    <button onClick={quickSave}>
+                      {folderName
+                        ? language === "en"
+                          ? "Save to folder"
+                          : "另存到資料夾"
+                        : language === "en"
+                          ? "Save JSON as…"
+                          : "指定位置另存 JSON"}
+                    </button>
+                  )}
                   <button onClick={exportFile}>
                     <Download size={17} /> {t("下載 JSON")}
                   </button>

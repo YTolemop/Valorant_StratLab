@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import measuredMetalness from "./map-metalness.json";
 import authoredEffects from "./map-effect-materials.json";
 import proceduralPreviews from "./map-procedural-materials.json";
 import authoredSky from "./map-sky-materials.json";
@@ -23,6 +24,44 @@ const proceduralMaterials: Record<
   >
 > = proceduralPreviews;
 const baseName = (name: string) => name.replace(/\.\d+$/, "");
+
+// These local GLBs store [1, occlusion, roughness] instead of glTF ORM.
+// The omitted metalness is estimated from the original red-channel mean.
+// Only names verified against the source by verify-map-channels.py qualify.
+export function repairPackedSurface(material: THREE.MeshStandardMaterial) {
+  const packed = material.roughnessMap;
+  if (material.customProgramCacheKey() === "stratlab-packed-roughness-b-v1")
+    return false;
+  if (!packed || packed !== material.metalnessMap) return false;
+  const key = baseName(packed.name);
+  if (!Object.hasOwn(measuredMetalness, key)) return false;
+  material.metalness *=
+    measuredMetalness[key as keyof typeof measuredMetalness];
+
+  material.onBeforeCompile = (shader) => {
+    // Without reflections, a fully metallic surface under hemisphere light
+    // becomes black. Keep part of its diffuse response in this preview.
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <metalnessmap_fragment>",
+        `#ifdef USE_ENVMAP
+       float metalnessFactor = metalness;
+       #else
+       float metalnessFactor = min(metalness, 0.55);
+       #endif`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        THREE.ShaderChunk.roughnessmap_fragment.replace(
+          "texelRoughness.g",
+          "texelRoughness.b",
+        ),
+      );
+  };
+  material.customProgramCacheKey = () => "stratlab-packed-roughness-b-v1";
+  material.needsUpdate = true;
+  return true;
+}
 
 export async function applyMapMaterials(scene: THREE.Object3D, mapId: string) {
   const materials = new Set<THREE.MeshStandardMaterial>();
@@ -51,7 +90,8 @@ export async function applyMapMaterials(scene: THREE.Object3D, mapId: string) {
       (material) =>
         baseName(material.name) === "Basalt_0_EmissiveBlendA_MI" &&
         !material.map &&
-        baseName(material.normalMap?.name ?? "") === "Basalt_0_M0_MediumChunkB_NM",
+        baseName(material.normalMap?.name ?? "") ===
+          "Basalt_0_M0_MediumChunkB_NM",
     );
     if (basalt.length) {
       const diffuse = await new THREE.TextureLoader()
@@ -115,7 +155,8 @@ export async function applyMapMaterials(scene: THREE.Object3D, mapId: string) {
     if (brick) {
       for (const material of materials) {
         if (
-          baseName(material.name) !== "Ground_M0_LargeStoneBrick_NoBlend_MI_V5" ||
+          baseName(material.name) !==
+            "Ground_M0_LargeStoneBrick_NoBlend_MI_V5" ||
           material.map?.name !== "Default_Base"
         )
           continue;
@@ -133,9 +174,27 @@ export async function applyMapMaterials(scene: THREE.Object3D, mapId: string) {
       }
     }
   }
+  for (const material of materials) repairPackedSurface(material);
   const replacements = [...materials].flatMap((material) => {
     const name = baseName(material.name);
     const texture = material.map;
+    // Unreal particle planes have no billboard or additive shader in the GLB.
+    // Their grayscale masks otherwise occlude streets as opaque rectangles.
+    if (
+      (name === "M_SpriteStack_DustMotes" &&
+        texture?.name === "T_Dustmotes_2x2") ||
+      (name === "M_Sprite_ConeLight" &&
+        texture?.name === "NoiseDistortion_GS_01_TEX_Grayscale") ||
+      (/^M_Sprite_(ConeLight|GodRay|CapsuleGlow|RadialGlow)$|^M_SpriteStack_(DustMotes|FallingLeaves|FallingLeavesCreeper|FallingLeaves_Rook|FallingAntigravityLeaves|Flies_Swarming)$/.test(
+        name,
+      ) &&
+        !material.transparent &&
+        !material.alphaTest)
+    ) {
+      material.visible = false;
+      suppressed.add(material);
+      return [];
+    }
     const preview = proceduralMaterials[mapId]?.[name];
     if (preview !== undefined && !texture && !material.transparent) {
       procedural++;
@@ -210,6 +269,19 @@ export async function applyMapMaterials(scene: THREE.Object3D, mapId: string) {
       const [red, green, blue] = tint;
       material.color.setRGB(red, green, blue, THREE.LinearSRGBColorSpace);
       tinted++;
+    }
+    // The two dark Kingdom panel variants normally receive baked bounce
+    // lighting. Keep their diffuse detail without changing other materials.
+    if (
+      ((mapId === "bind" && name === "Kingdom_0_M0_Metal_MI") ||
+        (mapId === "icebox" && name === "Kingdom_0_M0_MetalFrost_MI")) &&
+      baseName(texture.name) === "Kingdom_0_M0_Metal_DF" &&
+      !material.envMap &&
+      material.color.r === 1 &&
+      material.color.g === 1 &&
+      material.color.b === 1
+    ) {
+      material.color.multiplyScalar(2.8);
     }
     const brightness = skyMaterials[mapId]?.[key];
     if (
