@@ -136,6 +136,51 @@ it("uses the exported effect mask and tint while preserving regular surface text
   }
 });
 
+it("restores Fracture canyon sand without recoloring other surfaces", async () => {
+  const sand = new THREE.Texture();
+  sand.name = "Sand_M6_BeachSandSmooth_DF.002";
+  const name = "Sand_M7_WaveyDunesCanyonB_MI.001.003";
+  const ground = new THREE.MeshStandardMaterial({
+    name,
+    map: sand,
+    vertexColors: true,
+  });
+  const colored = ground.clone();
+  colored.color.setRGB(0.4, 0.3, 0.2);
+  const other = ground.clone();
+  other.map = new THREE.Texture();
+  other.map.name = "Blank_M0_DF";
+  const group = new THREE.Group();
+  for (const m of [ground, colored, other])
+    group.add(new THREE.Mesh(undefined, m));
+
+  expect((await applyMapMaterials(group, "lotus")).tinted).toBe(0);
+  expect((await applyMapMaterials(group, "fracture")).tinted).toBe(1);
+  expect(ground.color.toArray()).toEqual([0.208333, 0.13411, 0.061764]);
+  expect(ground.color.getHexString()).toBe("7e6646");
+  expect(ground.map).toBe(sand);
+  expect(ground.vertexColors).toBe(true);
+  expect(colored.color.toArray()).toEqual([0.4, 0.3, 0.2]);
+  expect(other.color.getHexString()).toBe("ffffff");
+  expect((await applyMapMaterials(group, "fracture")).tinted).toBe(0);
+});
+
+it("distinguishes referenced USD slots from unrelated numbered materials", async () => {
+  const texture = new THREE.Texture();
+  texture.name = "Sand_M8_SandJamWavy_DF";
+  const tile = new THREE.MeshStandardMaterial({
+    name: "Tile_M11_Temple_MI_1.002",
+    map: texture,
+  });
+  const unrelated = tile.clone();
+  unrelated.name = "Tile_M11_Temple_MI_999";
+  const group = new THREE.Group();
+  group.add(new THREE.Mesh(undefined, tile), new THREE.Mesh(undefined, unrelated));
+  expect((await applyMapMaterials(group, "lotus")).tinted).toBe(1);
+  expect(tile.color.toArray()).toEqual([0.770833, 0.583905, 0.425564]);
+  expect(unrelated.color.getHexString()).toBe("ffffff");
+});
+
 it("restores a dropped surface tint only for its verified material and texture", async () => {
   const base = new THREE.Texture();
   base.name = "Brick_M10_LongBricks_DF";
@@ -246,7 +291,8 @@ it("hides opaque capsule glows on affected maps while retaining the nearby scree
 });
 
 it("reuses Summit's matching stone textures only for the placeholder material", async () => {
-  const texture = (name: string) => Object.assign(new THREE.Texture(), { name });
+  const texture = (name: string) =>
+    Object.assign(new THREE.Texture(), { name });
   const diffuse = texture("Ground_M0_LargeStoneBrick_DF");
   const packed = texture("Ground_M0_LargeStoneBrick_MRA");
   const donor = new THREE.MeshStandardMaterial({
@@ -346,4 +392,33 @@ it("keeps Bind's authored Bath light over the tile passage", () => {
   );
   expect(direction.length()).toBeCloseTo(1);
   expect(direction.y).toBeLessThan(0);
+});
+
+it("uses Split light-shaft gradients only as an additive opacity mask", async () => {
+  const mask = new THREE.Texture();
+  mask.name = "GradientVertB_TEX";
+  const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(
+    undefined,
+    new THREE.MeshStandardMaterial({ name: "MI_LS_Bonsai_12.003", map: mask }),
+  );
+  await applyMapMaterials(new THREE.Group().add(mesh), "split");
+  const beam = mesh.material as THREE.MeshBasicMaterial;
+  expect(beam.map).toBeNull();
+  expect(beam.alphaMap).toBe(mask);
+  expect(beam.blending).toBe(THREE.AdditiveBlending);
+  expect(beam.depthWrite).toBe(false);
+});
+
+it("suppresses untextured effect meshes only on the source map", async () => {
+  const mesh = new THREE.Mesh(
+    undefined,
+    new THREE.MeshStandardMaterial({
+      name: "M_Juliett_Radianite_FakeLight.012",
+    }),
+  );
+  const group = new THREE.Group().add(mesh);
+  await applyMapMaterials(group, "haven");
+  expect(mesh.visible).toBe(true);
+  await applyMapMaterials(group, "sunset");
+  expect(mesh.visible).toBe(false);
 });

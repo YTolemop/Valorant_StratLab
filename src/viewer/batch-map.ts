@@ -53,6 +53,7 @@ export function batchStaticMap(
     if (!mesh.visible) return;
     stats.beforeMeshes++;
     if (
+      mesh.userData.bindExitDoor ||
       Array.isArray(mesh.material) ||
       (mesh as THREE.SkinnedMesh).isSkinnedMesh ||
       (mesh as THREE.InstancedMesh).isInstancedMesh ||
@@ -61,7 +62,12 @@ export function batchStaticMap(
       copy(mesh);
       return;
     }
-    const m = mesh.material,
+    // Instances can share a source name but carry different vertex data,
+    // base factors or diffuse textures after source material restoration.
+    const m = mesh.material as THREE.Material & {
+        color?: THREE.Color;
+        map?: THREE.Texture | null;
+      },
       key =
         (mergeNamedMaterials ? m.name.replace(/\.\d+$/, "") : m.uuid) +
         "|" +
@@ -71,7 +77,13 @@ export function batchStaticMap(
         "|" +
         m.transparent +
         "|" +
-        m.alphaTest;
+        m.alphaTest +
+        "|" +
+        m.vertexColors +
+        "|" +
+        (m.color?.toArray().join(",") ?? "") +
+        "|" +
+        (m.map?.uuid ?? "");
     let material = shared.get(key);
     if (!material) {
       material = m;

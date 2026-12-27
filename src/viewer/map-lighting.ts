@@ -20,6 +20,7 @@ const sourceUp = new THREE.Quaternion().setFromAxisAngle(
 let areaLightTablesLoaded = false;
 
 export function installMapLighting(scene: THREE.Scene, mapId: string) {
+  if (mapId === "summit") scene.fog = new THREE.Fog(0xb4cce2, 115, 2400);
   scene.add(new THREE.HemisphereLight(0xdcefff, 0x8b8f80, 3.2));
   // Preserve authored ratios while keeping the site's existing exposure scale.
   const scale = 2.8 / authoredLighting.ascent[0].sourceIntensity;

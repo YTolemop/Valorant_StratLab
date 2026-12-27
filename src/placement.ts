@@ -1,3 +1,4 @@
+import { pawnFloors } from "./pawn-surfaces";
 import ascentProps from "./ascent-prop-solids.json";
 import ascentGrid from "./ascent-surfaces.json";
 import { ASCENT, mapDefinition } from "./maps";
@@ -72,6 +73,22 @@ export function correctPlacementGrid(mapId: string, grid: PlacementGrid) {
     updates && updates.revision === mapDefinition(mapId).revision
       ? updates.cells
       : [];
+  // The contiguous Adobe roof above Bind Lamps is not the interior floor.
+  // Keep the lower wooden walkway, even where both layers share a column.
+  if (mapId === "bind" && mapDefinition(mapId).revision === "bind-83dcb7a2b2512656") {
+    const roofCells = { ...grid.roofCells };
+    const pending = new Set([placementColumnAt(grid, 108.75, 8.5)]);
+    for (const key of pending) {
+      const x = grid.x0 + (key % grid.width) * grid.step;
+      const z = grid.z0 + Math.floor(key / grid.width) * grid.step;
+      if (x < 106.5 || x > 111.25 || z < -0.25 || z > 10.75) continue;
+      const roof = grid.cells[key]?.filter(h => h >= 1080 && h <= 1087);
+      if (!roof?.length) continue;
+      roofCells[key] = [...new Set([...(roofCells[key] ?? []), ...roof])];
+      for (const d of [1,-1,grid.width,-grid.width]) pending.add(key+d);
+    }
+    grid = { ...grid, roofCells };
+  }
   if (!edits.length && !grid.roofCells) return grid;
   const cells = { ...grid.cells };
   for (const { x, z, unsupportedCm, supportedCm, addSupportedCm } of edits) {
@@ -318,9 +335,9 @@ export function agentFloors(x: number, z: number, mapId = ASCENT.id): number[] {
   const eligible = roofs
     ? floors.filter((height) => !matchesSurface(roofs, height * 100))
     : floors;
-  return grid.contact?.solids?.length
+  return pawnFloors(mapId, x, z, grid.contact?.solids?.length
     ? eligible.filter(y => !hitsPlacementSolid(grid, x, z, y, 2))
-    : eligible;
+    : eligible);
 }
 
 export function agentGround(

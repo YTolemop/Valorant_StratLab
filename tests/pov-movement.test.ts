@@ -1,3 +1,4 @@
+import { footprintAt } from "../src/viewer/footprint";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { headingToYaw } from "../src/domain";
@@ -391,4 +392,139 @@ it("does not use a platform above the step limit as a safety floor", () => {
   expect(state.feet.x).toBeLessThan(1);
   expect(state.feet.y).toBe(0);
   expect(state.grounded).toBe(true);
+});
+
+it("moves up to a wall without discarding a full tick or crossing it", () => {
+  const state=startPovMotion(origin);
+  const terrain={...open,hitsSolid:(x:number)=>x>=.583};
+  for(let i=0;i<60;i++)
+    advancePovMotion(state,{...input,forward:1,walk:true},yaw,terrain);
+  expect(state.feet.x).toBeGreaterThan(.58);
+  expect(state.feet.x).toBeLessThan(.583);
+});
+
+it.each([
+  ["lotus",84,3.33,39.25],
+  ["fracture",130,2.54,-7.75],
+  ["summit",10.5,2.03,59],
+  ["bind",3.5,-1.72,2],
+  ["bind",108.25,2.03,8.5],
+  ["bind",94.25,2,5],
+  ["icebox",3.25,1,32.25],
+  ["breeze",70,6.02,-1.75],
+  ["pearl",46.5,7,33.25],
+  ["icebox",-33.75,4.52,30],
+  ["fracture",59.75,4.25,-53.5],
+] as const)("keeps the surveyed %s floor free without clearing higher walls", (id,x,y,z)=>{
+  const load=(file:string)=>JSON.parse(readFileSync("public/maps/"+id+"/"+file+".json","utf8"));
+  registerPlacement(id,load("placement"));
+  registerVision(id,load("vision"));
+  const terrain=mapPovTerrain(id,load("pov-clearance"));
+  expect(terrain.floors(x,z)).toContain(y);
+  if (id === "bind" && x > 108) expect(terrain.floors(x,z).every(h=>h<10)).toBe(true);
+  if (id === "summit") expect(terrain.floors(x,z)).not.toContain(2.16);
+  expect(terrain.hitsWall(x,z,y,2)).toBe(false);
+  expect(terrain.hitsSolid?.(x,z,y,2)).toBe(false);
+});
+
+it.each([
+  ["bind", 3.466, -1.59, 1.034],
+  ["pearl", 48.795, 8, 3.545],
+  ["bind", 1.91, -1.28, 1.75],
+  ["pearl", -5.08, 10.91, -3.832],
+] as const)("blocks measured %s prop contact only at its storey", (id,x,y,z) => {
+  const probe = footprintAt(id);
+  expect(probe(x,z,y)?.[4]).toBe(1);
+  expect(probe(x,z,y+3)).toBeUndefined();
+  expect(probe(x,z,y-3)).toBeUndefined();
+});
+
+function replayTerrain(id:string){
+  const load=(file:string)=>JSON.parse(readFileSync("public/maps/"+id+"/"+file+".json","utf8"));
+  registerPlacement(id,load("placement"));
+  registerVision(id,load("vision"));
+  return mapPovTerrain(id,load("pov-clearance"));
+}
+
+it.each([[2.75,-1.55,1.75],[2.1,-1.33,1.75],[95.75,2,2.75]])(
+  "rejects the old Bind position in a player blocker at %s / %s / %s",(x,y,z)=>{
+    const t=replayTerrain("bind");
+    expect(agentGround(x,z,y,null,"bind")).toBeNull();
+    expect(t.hitsSolid?.(x,z,y,2)).toBe(true);
+    expect(t.floors(x,z)).not.toContain(y);
+  });
+
+it("transfers A Short to B Exit once and lets the player leave but not enter through the door",()=>{
+  const t=replayTerrain("bind");
+  const s=startPovMotion({x:94.25,y:2,z:5});
+  const move=(heading:number,n:number)=>{
+    for(let i=0;i<n;i++)advancePovMotion(s,{...input,forward:1,walk:true},headingToYaw(heading),t);
+  };
+  expect(agentGround(89,-24.67,5,null,"bind")).toBeCloseTo(5,1);
+  move(270,40);
+  expect(s.feet.x).toBe(89);
+  expect(s.feet.z).toBeLessThanOrEqual(-17);
+  expect(s.feet.z).toBeGreaterThan(-18);
+  expect(s.lastStanding).toEqual(s.feet);
+  move(270,260);
+  expect(s.feet.z).toBeLessThan(-25.4);
+  move(90,180);
+  expect(s.feet.z).toBeLessThan(-24.67);
+  expect(s.feet.z).toBeGreaterThan(-25);
+  expect(t.transition?.({x:89,y:5.8,z:-24.68},89,-24.66)).toBe(false);
+  expect(t.transition?.({x:91,y:2,z:4.32},91,4.3)).toBeUndefined();
+});
+
+it.each([90,135,180])("walks from the corrected portal label at %i degrees",heading=>{
+  const t=replayTerrain("bind");
+  const s=startPovMotion({x:94.25,y:2,z:5});
+  for(let i=0;i<40;i++)advancePovMotion(s,{...input,forward:1,walk:true},headingToYaw(heading),t);
+  expect(Math.hypot(s.feet.x-94.25,s.feet.z-5)).toBeCloseTo(1.013,2);
+  expect(s.grounded).toBe(true);
+});
+
+it.each([45,90])("crosses the Pearl B Ramp mask at %i but stops at the pawn wall",heading=>{
+  const t=replayTerrain("pearl");
+  const s=startPovMotion({x:18.25,y:5.02,z:-40.25});
+  for(let i=0;i<40;i++)advancePovMotion(s,{...input,forward:1,walk:true},headingToYaw(heading),t);
+  expect(Math.hypot(s.feet.x-18.25,s.feet.z+40.25)).toBeCloseTo(1.013,2);
+  expect(s.grounded).toBe(true);
+  expect(s.feet.y).toBeCloseTo(5,1);
+  for(let i=0;i<120;i++)advancePovMotion(s,{...input,forward:1,walk:true},headingToYaw(90),t);
+  expect(s.feet.z).toBeLessThanOrEqual(-38.3765);
+  expect(s.feet.z).toBeGreaterThan(-38.45);
+  expect(t.hitsSolid?.(s.feet.x,-38.2,5,2)).toBe(true);
+});
+
+it("keeps the lower Breeze passage and rejects the decorative arch roof",()=>{
+  const t=replayTerrain("breeze");
+  expect(t.floors(96.75,-13)).toContain(6.14);
+  expect(t.floors(96.75,-13)).not.toContain(12.52);
+  expect(t.hitsSolid?.(96.75,-13.4,6.14,2)).toBe(true);
+});
+
+it("uses the mound and tile pawn slopes rather than their lower visual surfaces",()=>{
+  expect(replayTerrain("lotus").floors(39.75,-25.25)).toContain(3.51);
+  expect(replayTerrain("sunset").floors(-18.75,-19.25)[0]).toBeCloseTo(2.712,2);
+});
+
+it.each([
+  { id: "bind", x: 3.5, y: -1.72, z: 2, heading: 135 },
+  { id: "haven", x: 3.07, y: 2.73, z: -33.25, heading: 90 },
+  { id: "pearl", x: 77, y: 3.33, z: -20.245, heading: 180 },
+  { id: "breeze", x: 98.25, y: 6.05, z: -12.75, heading: 270 },
+])("crosses the $id route seam in both directions", ({ id, x, y, z, heading }) => {
+  const t = replayTerrain(id);
+  const s = startPovMotion({ x, y, z });
+  for (const direction of [heading, heading + 180]) {
+    const start = { ...s.feet };
+    for (let tick = 0; tick < 45; tick++) {
+      advancePovMotion(s, { ...input, forward: 1, walk: true }, headingToYaw(direction), t);
+      expect(s.grounded).toBe(true);
+      expect(t.hitsSolid?.(s.feet.x, s.feet.z, s.feet.y, 2)).toBe(false);
+    }
+    expect(Math.hypot(s.feet.x - start.x, s.feet.z - start.z)).toBeGreaterThan(1.1);
+    s.vx = s.vz = 0;
+  }
+  expect(Math.hypot(s.feet.x - x, s.feet.z - z)).toBeLessThan(0.02);
 });

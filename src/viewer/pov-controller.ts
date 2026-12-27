@@ -36,6 +36,7 @@ type MovementInput = {
 };
 
 export type PovTerrain = {
+  transition?: (from: Feet, x: number, z: number) => Feet | false | undefined;
   contains?: (x: number, z: number) => boolean;
   closedMap?: boolean;
   /** Reject motion into an unbounded void. Landing on a lower floor is allowed. */
@@ -148,6 +149,16 @@ export function advancePovMotion(
     if (mx === 0 && mz === 0) return true;
     const x = feet.x + mx;
     const z = feet.z + mz;
+    const target = terrain.transition?.(feet, x, z);
+    if (target === false) return false;
+    if (target) {
+      Object.assign(feet, target);
+      Object.assign(state.lastStanding, target);
+      state.grounded = true;
+      state.landingY = null;
+      state.tuck = state.vy = 0;
+      return true;
+    }
     if (terrain.contains && !terrain.contains(x, z)) return false;
     const floors = terrain.floors(x, z, ducking);
     const contacts = terrain.contactFloors?.(x, z) ?? [];
@@ -252,9 +263,17 @@ export function advancePovMotion(
   };
 
   if (!advance(state.vx * dt, state.vz * dt)) {
-    // Resolve lateral contact along the open axis when moving against a wall.
-    if (!advance(state.vx * dt, 0)) state.vx = 0;
-    if (!advance(0, state.vz * dt)) state.vz = 0;
+    // Find the contact point before sliding. Dropping an entire rejected
+    // tick used to stop a walk up to 3.4 cm short of the edge.
+    let remaining = dt;
+    if (state.grounded) {
+      for (let part = dt / 2; part >= dt / 16; part /= 2) {
+        if (advance(state.vx * part, state.vz * part)) remaining -= part;
+        if (!state.grounded) break;
+      }
+    }
+    if (!advance(state.vx * remaining, 0)) state.vx = 0;
+    if (!advance(0, state.vz * remaining)) state.vz = 0;
   }
 
   if (!state.grounded) {

@@ -80,3 +80,12 @@ it("ships every optimized map texture and retains original fallback paths with l
     report.originalRgbaMipMiB * 0.5,
   );
 });
+
+it("keeps differently painted duplicates separate in the batched map", () => {
+  const group = new THREE.Group();
+  for(const [i,color] of [0xffffff,0x885542].entries()){
+    const m=new THREE.MeshStandardMaterial({name:"Wall_MI.00"+i,color});
+    group.add(new THREE.Mesh(new THREE.BoxGeometry(),m));
+  }
+  expect(batchStaticMap(group).userData.batchStats.afterMaterials).toBe(2);
+});

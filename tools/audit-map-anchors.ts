@@ -4,6 +4,7 @@ import { registerPlacement, getPlacement, agentFloors } from "../src/placement";
 import { toMap, toWorld } from "../src/domain";
 const read = (p: string) => JSON.parse(fs.readFileSync(p, "utf8"));
 const labels = read("src/map-label-positions.json");
+const useLabels = process.argv.includes("--labels");
 const results: any = {};
 for (const m of MAPS) {
   const id = m.id,
@@ -38,9 +39,11 @@ for (const m of MAPS) {
     // a second reference, without changing the game's raw projection.
     const [labelX, labelZ] = labels[id]?.[c.en] ?? [c.x, c.y];
     const display = toMap(labelX / 100, labelZ / 100, id);
-    const spawn = id === "summit" && c.en === "Attacker Side Spawn";
-    const ax = spawn ? labelX / 100 : x,
-      az = spawn ? labelZ / 100 : z;
+    const useLabel =
+      (useLabels && !!labels[id]?.[c.en]) ||
+      (id === "summit" && c.en === "Attacker Side Spawn");
+    const ax = useLabel ? labelX / 100 : x,
+      az = useLabel ? labelZ / 100 : z;
     let best: any = null,
       cost = Infinity;
     for (let r = 0; r < 48 && r * g.step < cost + g.step; r++)
@@ -50,13 +53,18 @@ for (const m of MAPS) {
           const a = g.x0 + (Math.round((ax - g.x0) / g.step) + i) * g.step,
             b = g.z0 + (Math.round((az - g.z0) / g.step) + j) * g.step;
           for (const h of agentFloors(a, b, id)) {
-            const score = Math.hypot(ax - a, az - b) + Math.abs(y - h) * 0.5;
+            const score =
+              Math.hypot(ax - a, az - b) +
+              Math.abs(y - h) * (useLabels ? 0.05 : 0.5);
             if (score >= cost) continue;
+            // B Danger is a narrow ledge. Test the longitudinal support
+            // without requiring a full 75 cm wide patch across the drop.
+            const narrow = useLabels && id === "abyss" && c.en === "B Danger";
             if (
-              [-1, 0, 1].every((dx) =>
+              (narrow ? [0] : [-1, 0, 1]).every((dx) =>
                 [-1, 0, 1].every((dz) =>
                   agentFloors(a + dx * g.step, b + dz * g.step, id).some(
-                    (t) => Math.abs(h - t) < 0.09,
+                    (t) => Math.abs(h - t) < (useLabels ? 0.43 : 0.09),
                   ),
                 ),
               )
@@ -70,7 +78,8 @@ for (const m of MAPS) {
       name: c.en,
       uv,
       display,
-      anchor: spawn ? "board-label" : "raw",
+      label: { x: labelX / 100, z: labelZ / 100 },
+      anchor: useLabel ? "board-label" : "raw",
       delta,
       err,
       roundTrip: Math.hypot(world.x - x, world.z - z),

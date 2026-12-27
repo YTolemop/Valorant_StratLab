@@ -38,17 +38,20 @@ for (const id of process.argv.length > 3
   const out = resolve(dir, id);
   fs.mkdirSync(out, { recursive: true });
   if (fs.existsSync(out + "/done.json")) continue;
-  const points = anchors[id]
-    .filter(
-      (p) =>
-        p.best &&
-        / Site$|^Mid |Bath|Garage|Tunnel|Hall|Kitchen|Tower/.test(p.name),
-    )
-    .sort(
-      (a, b) =>
-        Number(b.name.endsWith(" Site")) - Number(a.name.endsWith(" Site")),
-    )
-    .slice(0, 6);
+  const survey = process.env.STRATLAB_POINT_SURVEY === "1";
+  const points = survey
+    ? anchors[id]
+    : anchors[id]
+        .filter(
+          (p) =>
+            p.best &&
+            / Site$|^Mid |Bath|Garage|Tunnel|Hall|Kitchen|Tower/.test(p.name),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.name.endsWith(" Site")) - Number(a.name.endsWith(" Site")),
+        )
+        .slice(0, 6);
   let finish;
   const wait = new Promise((r) => (finish = r));
   const server = createServer(async (req, res) => {
@@ -68,7 +71,16 @@ for (const id of process.argv.length > 3
         res.setHeader("Content-Type", "text/javascript");
         return res.end(code);
       }
-      if (path === "/settings") return res.end(JSON.stringify({ id, points }));
+      if (path === "/settings")
+        return res.end(
+          JSON.stringify({
+            id,
+            points,
+            survey,
+            panorama: process.env.STRATLAB_PANORAMA === "1",
+            motion: process.env.STRATLAB_MAP_MOTION === "1",
+          }),
+        );
       if (
         req.method === "POST" &&
         /^\/report\/(done|error|materials|\d+-\d+)$/.test(path)
@@ -145,7 +157,7 @@ for (const id of process.argv.length > 3
   );
   child.stderr.on("data", (d) => fs.appendFileSync(out + "/chrome.log", d));
   child.on("exit", (n) => finish("exit " + n));
-  const timeout = setTimeout(() => finish("timeout"), 300000);
+  const timeout = setTimeout(() => finish("timeout"), survey ? 900000 : 300000);
   const result = await wait;
   clearTimeout(timeout);
   console.log(id, result);

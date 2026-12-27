@@ -1,3 +1,4 @@
+import { exitDoor, pawnFloors, pawnWall, surveyed } from "../pawn-surfaces";
 import { ASCENT, mapDefinition } from "../maps";
 import {
   agentFloors,
@@ -9,6 +10,7 @@ import {
   rampSupportAt,
   type PlacementGrid,
 } from "../placement";
+import { footprintAt } from "./footprint";
 import { movementHitsWall } from "../vision";
 import { POV_MOTION, type PovTerrain } from "./pov-controller";
 
@@ -96,19 +98,44 @@ export function mapPovTerrain(
 ): PovTerrain {
   const grid = getPlacement(mapId);
   const contactGrid = grid?.contact;
+  const footprint = footprintAt(mapId);
+  const bind = mapId === "bind" && surveyed(mapId);
   const column = (x: number, z: number) => placementColumnAt(grid, x, z);
   return {
     contains: (x, z) => column(x, z) >= 0,
     closedMap: mapId === ASCENT.id && !!contactGrid,
     requireLanding: true,
+    // A Short enters the portal from +Z. The exported target is above the
+    // B exit floor, so snap to the local standing layer instead of the marker.
+    transition: bind ? (from,x,z) => {
+      if (exitDoor(x,5,z) && from.y >= 4 && from.y < 8 && from.z < -24.67 && z >= -24.67) return false;
+      if (from.z >= 4.31156 && z < 4.31156 && x >= 92.5 && x <= 96 &&
+          from.y >= 1.9 && from.y <= 3.5) {
+        const y = agentFloors(89,-17,mapId).find(h => Math.abs(h-5)<.2);
+        if (y !== undefined) return { x:89,y,z:-17 };
+      }
+    } : undefined,
     floors: (x, z, crouching) => {
-      const standing = agentFloors(x, z, mapId);
+      let standing = agentFloors(x, z, mapId);
+      const edge = footprint(x,z);
+      if (edge?.[4] === 3) {
+        const top = edge[3] / 100;
+        const nearest = standing.reduce((best, h, i) =>
+          Math.abs(h - top) < (best < 0 ? .43001 : Math.abs(standing[best] - top)) ? i : best, -1);
+        if (nearest >= 0 && !isRoofSupport(x,z,top,mapId) &&
+            !hitsPlacementSolid(grid,x,z,top,POV_MOTION.standingHeight))
+          standing = standing.map((h,i) => i === nearest ? top : h);
+      } else if (edge && !standing.some(h=>Math.abs(h-edge[3]/100)<.44) &&
+          !isRoofSupport(x,z,edge[3]/100,mapId) &&
+          !hitsPlacementSolid(grid,x,z,edge[3]/100,POV_MOTION.standingHeight))
+        standing.push(edge[3]/100);
       const key = column(x, z);
       const low =
         crouching &&
         clearance?.crouch[key]?.filter(
           (cm) => !grid?.excludedCrouch?.[key]?.includes(cm),
         );
+      standing = pawnFloors(mapId,x,z,standing);
       return low
         ? [
             ...standing,
@@ -181,14 +208,19 @@ export function mapPovTerrain(
                 .concat(standing);
             }
           }
-          return contacts;
+          return pawnFloors(mapId,x,z,contacts);
         }
       : undefined,
-    hitsSolid: grid?.contact?.solids?.length
-      ? (x, z, y, height) => hitsPlacementSolid(grid, x, z, y, height)
-      : undefined,
-    hitsWall: (x: number, z: number, y: number, height: number) =>
-      movementHitsWall(x, z, y, height, mapId),
+    hitsSolid: (x,z,y,height) =>
+      pawnWall(mapId,x,z,y,height) ||
+      (!(bind && exitDoor(x,y,z)) && ((!!grid?.contact?.solids?.length && hitsPlacementSolid(grid,x,z,y,height)) ||
+      (height >= POV_MOTION.standingHeight && footprint(x,z,y)?.[4] === 1))),
+    hitsWall: (x,z,y,height) => {
+      if (pawnWall(mapId,x,z,y,height)) return true;
+      if (bind && exitDoor(x,y,z)) return false;
+      const sample = height === POV_MOTION.standingHeight ? footprint(x,z,y) : undefined;
+      return sample ? sample[4] === 1 : movementHitsWall(x,z,y,height,mapId);
+    },
     ceiling: (x, z, y) => {
       const values = clearance?.ceilings[column(x, z)];
       const above = values?.find((value) => value / 100 >= y + 0.75);

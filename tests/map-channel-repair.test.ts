@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import * as THREE from "three";
 import {
   repairPackedSurface,
@@ -94,3 +94,48 @@ it.each([
     expect(panel.color.r).toBe(value);
   },
 );
+
+it("restores only untinted Fracture canyon shells without vertex RGB", async () => {
+  const group = new THREE.Group();
+  const shell = new THREE.MeshStandardMaterial({
+    name: "Shell_3_M0_AsiteCanyonBackWallA_MI.003",
+    map: Object.assign(new THREE.Texture(), {name:"Shell_3_M0_AsiteCanyonBackWallA_DF"}),
+  });
+  const painted = shell.clone();
+  painted.vertexColors = true;
+  const other = shell.clone();
+  other.map = new THREE.Texture();
+  for(const m of [shell,painted,other]) group.add(new THREE.Mesh(undefined,m));
+  expect((await applyMapMaterials(group,"fracture")).tinted).toBe(1);
+  expect(shell.color.toArray()).toEqual([.246201,.090842,.05448]);
+  expect(painted.color.getHex()).toBe(0xffffff);
+  expect(other.color.getHex()).toBe(0xffffff);
+  expect((await applyMapMaterials(group,"fracture")).tinted).toBe(0);
+});
+it("uses Summit cloud colors only for missing emerald shader inputs", async () => {
+  const floor = new THREE.MeshStandardMaterial({
+    name: "MI_Radianite_Emerald_Floor_02.002",
+    color: new THREE.Color(0.8, 0.8, 0.8),
+    vertexColors: true,
+  });
+  const crate = floor.clone();
+  crate.name = "PLUM_Props_Crates_RadianiteCrystal_01_MI.001";
+  const textured = floor.clone();
+  textured.map = new THREE.Texture();
+  const scene = new THREE.Group();
+  for (const m of [floor, crate, textured]) scene.add(new THREE.Mesh(undefined, m));
+  const clouds = new THREE.Texture<HTMLImageElement>();
+  const loader = vi.spyOn(THREE.TextureLoader.prototype, "loadAsync").mockResolvedValue(clouds);
+  try {
+    await applyMapMaterials(scene, "summit");
+    expect(floor.map).toBe(clouds);
+    expect(crate.map).toBeNull();
+    expect(textured.map).not.toBe(clouds);
+  } finally {
+    loader.mockRestore();
+  }
+  expect(floor.color.toArray()).toEqual([0, 0.082561, 0.083333]);
+  expect(floor.vertexColors).toBe(true);
+  expect(crate.color.toArray()).toEqual([0, 0.237776, 0.24]);
+  expect(textured.color.toArray()).toEqual([0.8, 0.8, 0.8]);
+});

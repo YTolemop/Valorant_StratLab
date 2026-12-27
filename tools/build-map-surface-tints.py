@@ -1,6 +1,7 @@
 """Recover color multipliers that the GLB exporter dropped from USD textures."""
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -10,8 +11,13 @@ from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'work/map-extraction/standard-maps/ShooterGame/Content'
-SUFFIX = re.compile(r'\.\d+$')
+SUFFIX = re.compile(r'(?:\.\d+)+$')
 TOLERANCE = .0001
+
+
+def source_key(material, texture):
+    # Blender duplicate suffixes are incidental. Keep authored _1, _MI, etc.
+    return tuple(SUFFIX.sub('', part).casefold() for part in (material, texture))
 
 
 def average_image_error(a, b):
@@ -25,8 +31,21 @@ def preview_pixels(source):
 
 def original_tints(files):
     choices = {}
+    sources = {}
+    aliases = {}
+    authored = set()
     for path in files:
         text = path.read_text(encoding='utf-8-sig')
+        # USD override slots can append _1, _2, etc. Only follow explicit
+        # references, since an authored name may itself end in a number.
+        for alias, ref in re.findall(
+            r'def Material "([^"]+_\d+)"\s*\(\s*prepend references = @([^@]+\.usda)@',
+            text,
+        ):
+            if re.sub(r'_\d+$', '', alias).casefold() == Path(ref).stem.casefold():
+                aliases.setdefault(alias.casefold(), set()).add(Path(os.path.normpath(path.parent / ref)))
+        if 'def Material "' in text:
+            authored.add(path.stem.casefold())
         connected = re.search(r'color3f inputs:diffuseColor\.connect = <[^>]+/([^/>]+)\.outputs:rgb>', text)
         if not connected:
             continue
@@ -42,7 +61,15 @@ def original_tints(files):
             continue
         target = (path.parent/input_file[1]).resolve()
         if target.is_relative_to(SOURCE) and target.is_file():
-            choices.setdefault((path.stem, target.stem),{}).setdefault(color,set()).add(target)
+            key = source_key(path.stem, target.stem)
+            choices.setdefault(key,{}).setdefault(color,set()).add(target)
+            sources[path] = key
+    for alias, paths in aliases.items():
+        if alias in authored or len(paths) != 1:
+            continue
+        key = sources.get(next(iter(paths)))
+        if key:
+            choices[alias, key[1]] = choices[key]
     return choices
 
 
@@ -66,7 +93,8 @@ def collect_map(path, choices, previews):
             image=doc['images'][image_index]
             name=SUFFIX.sub('',material.get('name',''))
             texture=SUFFIX.sub('',image.get('name',''))
-            values=choices.get((name,texture),{})
+            # Keep the exported spelling in the manifest for the GLTFLoader.
+            values=choices.get(source_key(name,texture),{})
             if len(values)!=1:
                 continue
             tint, originals=next(iter(values.items()))
@@ -87,6 +115,8 @@ def collect_map(path, choices, previews):
 
 def build():
     choices=original_tints(SOURCE.rglob('*.usda'))
+    if not choices:
+        raise ValueError(f'No source tints found under {SOURCE}')
     previews={}
     result={path.parent.name:collect_map(path,choices,previews)
             for path in sorted((ROOT/'public/maps').glob('*/scene.glb'))}

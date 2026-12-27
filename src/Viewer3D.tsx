@@ -22,6 +22,7 @@ import {
 } from "./viewer/tactical-assets";
 import { ASCENT, mapDefinition } from "./maps";
 import { agentGround, agentFloors } from "./placement";
+import { surveyed } from "./pawn-surfaces";
 import { useBoard } from "./store";
 import { HORIZONTAL_FOV } from "./board-coordinates";
 import { useLocale } from "./locale";
@@ -104,6 +105,14 @@ function loadModel(mapId: string, progress: (...message: Progress) => void) {
             }),
         );
         await applyMapMaterials(gltf.scene, mapId);
+        if (mapId === "bind" && surveyed(mapId)) {
+          // Only the B Exit pair. Door names are sanitized by GLTFLoader.
+          gltf.scene.traverse(node => {
+            if (node instanceof THREE.Mesh && /^Door[12]/.test(node.name) &&
+                Math.abs(node.position.z + 24.65) < 0.1 && Math.abs(node.position.x - 89.16) < 0.1)
+              node.userData.bindExitDoor = true;
+          });
+        }
         return batchStaticMap(gltf.scene, 16, false);
       }
       progress("讀取地圖材質目錄…");
@@ -217,13 +226,14 @@ export default function Viewer3D({
         Math.PI,
       16 / 9,
       0.08,
-      900,
+      5_000_000, // Exported sky domes can span millions of world units.
     );
     camera.rotation.order = "YXZ";
     if (!cachedRenderer || cachedRenderer.getContext().isContextLost()) {
       warmedMap = undefined;
       cachedRenderer = new THREE.WebGLRenderer({
         antialias: true,
+        logarithmicDepthBuffer: true,
         powerPreference: "high-performance",
       });
     }
@@ -268,6 +278,7 @@ export default function Viewer3D({
     let lastPoseReport = -Infinity;
     const canvas = renderer.domElement;
     let terrain = mapPovTerrain(mapId);
+    let exitDoors: THREE.Object3D[] = [];
     const keys = new Map<string, keyof typeof controls>();
     let controlling = false;
     let jumpQueued = false;
@@ -486,6 +497,11 @@ export default function Viewer3D({
           if (!benchmarking && intervals.length > 120) intervals.splice(0, intervals.length - 120);
         }
         lastFrame = (controlling || benchmarking) && !document.hidden ? time : 0;
+        if (exitDoors.length) {
+          const {x,y,z} = camera.position;
+          const open = x > 86 && x < 92 && y > 5 && y < 9 && z >= -24.67 && z < -21;
+          for (const door of exitDoors) door.visible = !open;
+        }
         renderer.render(scene, camera);
         dirty = false;
         if (controlling) reportPose(time);
@@ -516,6 +532,7 @@ export default function Viewer3D({
         if (!alive) return;
         terrain = mapPovTerrain(mapId, clearance);
         api.model = model;
+        exitDoors = model.children.filter(node => node.userData.bindExitDoor);
         scene.add(model);
         model.updateMatrixWorld(true);
         if (warmedMap !== model) {
